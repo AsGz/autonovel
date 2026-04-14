@@ -14,7 +14,7 @@ WRITER_MODEL = os.environ.get("AUTONOVEL_WRITER_MODEL", "claude-sonnet-4-6")
 API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 API_BASE = os.environ.get("AUTONOVEL_API_BASE_URL", "https://api.anthropic.com")
 
-def call_writer(prompt, max_tokens=16000):
+def call_writer(prompt, max_tokens=8000):
     import httpx
     headers = {
         "x-api-key": API_KEY,
@@ -33,7 +33,7 @@ def call_writer(prompt, max_tokens=16000):
         ),
         "messages": [{"role": "user", "content": prompt}],
     }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=300)
+    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=900)
     resp.raise_for_status()
     return resp.json()["content"][0]["text"]
 
@@ -65,8 +65,8 @@ FORMAT THE OUTPUT AS CANON.MD with these categories:
 - Dated events, ages, durations
 
 ## Magic System Rules
-- Hard rules of Tonal Law (intervals, costs, limitations)
-- Cass's gift specifics
+- Hard rules of the magic system (costs, limitations)
+- Protagonist's specific abilities or gifts
 
 ## Character Facts
 - Ages, physical descriptions, habits, relationships
@@ -80,7 +80,7 @@ FORMAT THE OUTPUT AS CANON.MD with these categories:
 
 ## Established In-Story
 - Events that have already happened in the story's past
-- The Perin contract, the Expansion Wars, etc.
+- Key inciting incidents, wars, etc.
 
 RULES:
 - One fact per bullet point. Short. Specific. Checkable.

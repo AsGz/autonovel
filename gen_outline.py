@@ -12,7 +12,7 @@ WRITER_MODEL = os.environ.get("AUTONOVEL_WRITER_MODEL", "claude-sonnet-4-6")
 API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 API_BASE = os.environ.get("AUTONOVEL_API_BASE_URL", "https://api.anthropic.com")
 
-def call_writer(prompt, max_tokens=16000):
+def call_writer(prompt, max_tokens=8000):
     import httpx
     headers = {
         "x-api-key": API_KEY,
@@ -33,7 +33,7 @@ def call_writer(prompt, max_tokens=16000):
         ),
         "messages": [{"role": "user", "content": prompt}],
     }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=600)
+    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=900)
     resp.raise_for_status()
     return resp.json()["content"][0]["text"]
 
@@ -80,7 +80,7 @@ State the percentage marks for the key novel.
 
 For EACH chapter, provide:
 ### Ch N: [Title]
-- **POV:** (always Cass, third-person limited)
+- **POV:** (Main character, third-person limited)
 - **Location:** Which districts/locations
 - **Save the Cat beat:** Which beat this chapter serves (Opening Image, Setup, Catalyst, etc.)
 - **% mark:** Where this falls in the novel
@@ -89,9 +89,8 @@ For EACH chapter, provide:
 - **Beats:** 3-5 specific scene beats that must happen
 - **Plants:** Foreshadowing elements planted in this chapter
 - **Payoffs:** Foreshadowing elements that pay off here
-- **Character movement:** What changes for Cass (or other characters) by chapter's end
-- **The lie:** How Cass's lie ("if I master the system, I can fix things from inside") is
-  reinforced or challenged in this chapter
+- **Character movement:** What changes for the protagonist (or other characters) by chapter's end
+- **The lie:** How the protagonist's lie or core flaw is reinforced or challenged in this chapter
 - **~Word count target:** for pacing
 
 ## Foreshadowing Ledger
@@ -103,27 +102,24 @@ Include at LEAST 15 threads. Types: object, dialogue, action, symbolic, structur
 
 KEY PLOT ARCHITECTURE:
 
-Act I (Ch 1-6ish): Establish Cass's world, his pain, his gift, the Academy, his family.
-Plant the mystery early (the locked room, the forbidden bells, father's tremor).
-Catalyst: something forces Cass to investigate Perin's contract.
+Act I (Ch 1-6ish): Establish the protagonist's world, their pain, the setting, and their relationships.
+Plant the mystery or central conflict early.
+Catalyst: an inciting incident forces the protagonist to act.
 
-Act II Part 1 (Ch 7-12ish): Investigation. Cass digs into the Corda contract, encounters
-Maret, allies with Torvald and Lenne, begins hearing the harmonic more clearly.
-Midpoint: Cass learns a partial truth that changes his approach (false victory or defeat).
+Act II Part 1 (Ch 7-12ish): Investigation or exploration. The protagonist digs into the central conflict, encounters allies and enemies, and learns the rules.
+Midpoint: A false victory or defeat that changes their approach or reveals a partial truth.
 
-Act II Part 2 (Ch 13-18ish): Pressure mounts. Maret moves against the Bellwrights.
-Father's secrets begin to surface. Cass's lie is increasingly unsustainable.
-All Is Lost: Cass confronts his father and learns the full truth.
+Act II Part 2 (Ch 13-18ish): Pressure mounts. The antagonists close in. Secrets begin to surface. The protagonist's lie is increasingly unsustainable.
+All Is Lost: The protagonist faces their darkest moment and learns the full truth.
 
-Act III (Ch 19-24ish): Cass understands the question. Must choose how to answer.
-The climax plays out using the established intervals of Tonal Law.
-The resolution shows the aftermath of his choice.
+Act III (Ch 19-24ish): The protagonist understands the core truth and must make a choice.
+The climax plays out using the established rules and magic system of the world.
+The resolution shows the aftermath of their choice.
 
 CONSTRAINTS:
-- The climax must be mechanically resolvable using established Tonal Law intervals
-- Cass's investigation should feel like a mystery plot overlaid on a coming-of-age arc
+- The climax must be mechanically resolvable using established magic system rules
+- The plot should weave the central mystery with the protagonist's character arc
 - The Stability Trap: bad things must stay bad. Not everything resolves cleanly.
-- Perin must appear in person at some point (not just in memory/letters)
 - At least 3 chapters should be "quiet" -- character-focused, low-action, emotionally rich
 - Vary the try-fail types: 60%+ should be "yes-but" or "no-and"
 - The foreshadowing ledger must have plant-to-payoff distances of at least 3 chapters

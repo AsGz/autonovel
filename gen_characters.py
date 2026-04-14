@@ -15,7 +15,7 @@ WRITER_MODEL = os.environ.get("AUTONOVEL_WRITER_MODEL", "claude-sonnet-4-6")
 API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 API_BASE = os.environ.get("AUTONOVEL_API_BASE_URL", "https://api.anthropic.com")
 
-def call_writer(prompt, max_tokens=16000):
+def call_writer(prompt, max_tokens=8000):
     import httpx
     headers = {
         "x-api-key": API_KEY,
@@ -35,7 +35,7 @@ def call_writer(prompt, max_tokens=16000):
         ),
         "messages": [{"role": "user", "content": prompt}],
     }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=300)
+    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=900)
     resp.raise_for_status()
     return resp.json()["content"][0]["text"]
 
@@ -85,7 +85,7 @@ Test: Remove dialogue tags. Can you tell who's speaking?
 
 BUILD THE REGISTRY WITH AT LEAST THESE CHARACTERS:
 
-1. **Cass Bellwright** (protagonist, POV character)
+1. **The Protagonist** (POV character)
    - Full wound/want/need/lie chain
    - Three sliders with justification
    - Arc type (positive/negative/flat)
@@ -94,32 +94,32 @@ BUILD THE REGISTRY WITH AT LEAST THESE CHARACTERS:
    - At least 2 secrets
    - Key relationships mapped
 
-2. **Eddan Bellwright** (father)
-   - Same depth as Cass
-   - His relationship to the sealed journals, the shaking hands
-   - What he knows and what he's hiding
+2. **A Mentor or Guardian figure**
+   - Same depth as the Protagonist
+   - Their relationship to the core mystery or backstory
+   - What they know and what they're hiding
 
-3. **Perin Bellwright** (brother) 
-   - Even though he's absent for much of the story, he needs full depth
-   - What actually happened with the Corda contract
-   - His presence through absence
+3. **An Absent but Crucial Character** 
+   - Even though they might be absent for much of the story, they need full depth
+   - What actually happened to them
+   - Their presence through absence
 
-4. **Maret Corda** (antagonist)
-   - Not a villain -- someone whose interests conflicts with Cass's
-   - Her own wound/want/need/lie (she should be understandable)
+4. **The Antagonist**
+   - Not a villain -- someone whose interests conflict with the protagonist
+   - Their own wound/want/need/lie (they should be understandable)
 
-5. **Rector Suvaine** (Academy Chancellor)
-   - The institutional antagonist -- the system personified
-   - She believes she's protecting Cantamura
+5. **The Institutional Antagonist**
+   - The system personified
+   - They believe they are protecting the world
 
-6. **Torvald Hess** (Compact leader)
+6. **The Outsider**
    - The outsider perspective on the system
-   - What he represents thematically
+   - What they represent thematically
 
 7. **At least 1-2 additional characters** that the story needs
-   - A peer/friend for Cass at the Academy?
-   - Someone at the House of Corda who knows Perin?
-   - A Court Singer with divided loyalties?
+   - A peer/friend for the protagonist?
+   - Someone who knows the antagonist's secrets?
+   - A character with divided loyalties?
 
 FOR EACH CHARACTER INCLUDE:
 - Name, age, role
@@ -137,9 +137,8 @@ IMPORTANT:
 - Characters must INTERCONNECT. Their wants should conflict with each other.
 - Every secret should be something that would CHANGE the story if revealed.
 - Speech patterns must be distinct enough to pass the no-tags test.
-- Give Cass habits that come from his gift (the pain, the constant listening).
-- The father's shaking hands should connect to something specific.
-- Maret Corda should be as fully realized as Cass -- a worthy antagonist.
+- Give the protagonist habits that come from their unique traits or magic.
+- The antagonist should be as fully realized as the protagonist -- a worthy adversary.
 - Target ~3000-4000 words. Dense character work, not padding.
 """
 

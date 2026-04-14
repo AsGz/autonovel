@@ -1,68 +1,163 @@
-# Canon
-
-Hard facts about the world. Every entry here is a constraint the
-evaluator checks against. If the prose contradicts canon, it's a bug.
-
-This file grows during foundation and drafting. When a fact is
-established (in world.md, characters.md, or in a chapter), it gets
-logged here as canonical. The evaluator cross-references canon
-against every chapter.
-
-## How to use
-
-Each entry: a short, falsifiable statement with the source.
-Group by category. Keep it flat and scannable -- this isn't prose,
-it's a database.
-
----
-
 ## Geography
-<!-- Example:
-- Vael is 12 days' ride north of Tasren. (world.md)
-- The Ashenmoor lies between Vael and the Sundering Peaks. (world.md)
-- The River Kell flows south through Tasren to the sea. (ch_02)
--->
+- 老城区隐藏着一条只有特定时间才会出现的“百妖街” (world.md)
+- 百妖街的路灯是发光的灯笼草 (world.md)
+- 废品回收站充满了旧家电和废弃物品，是帝江藏身之所 (world.md)
+- 下水道迷宫潮湿阴暗，夫诸迷失其中寻找干净水源 (world.md)
+- 公园里旋龟伪装成石桌子，供老爷爷们下象棋 (world.md)
+- 垃圾分类站周围贫瘠的水泥地缝隙里会长满奇花异草和甜美的野果 (world.md)
+- 立交桥、地铁站错综复杂，小舟必须依靠迷毂树枝才能找到正确的空间裂缝 (world.md)
+- 郊区农场远离城市的喧嚣，保留了一些古老的习俗和传统 (world.md)
+- 山区是传说中的神兽栖息地，环境幽静 (world.md)
+- 海边小镇渔村文化浓厚，人们对海洋有着特殊的敬畏之情 (world.md)
 
 ## Timeline
-<!-- Example:
-- The Sundering happened 300 years before the story begins. (world.md)
-- Kael is 23 at story start. (characters.md)
-- The siege of Vael happened when Kael was 7. (ch_04)
-- Ch 1-3 span approximately 2 weeks. (outline.md)
--->
+- 今年夏天，神兽频繁出现在现代城市，引发各种自然现象异常 (world.md)
+- 小区保安队长开始对异象进行打压 (world.md)
+- 敛妖会魏董领导的地下组织加紧捕捉神兽，试图抽取灵力用于商业研发 (world.md)
+- 上古时期，建木被封印，两个世界的联系逐渐减弱 (world.md)
+- 宋朝，守门人法门传承者开始出现，负责维护两个世界的平衡 (world.md)
+- 清朝末年，西方科技传入，敛妖会的前身组织开始利用科技捕捉神兽 (world.md)
+- 20世纪，城市化进程加速，地铁工程和过度开发破坏了建木的根系，导致神兽大规模迷失到现代城市 (world.md)
 
 ## Magic System Rules
-<!-- Example:
-- All magic costs blood or memory. No exceptions. (world.md, HARD RULE)
-- A shaper cannot affect living flesh, only dead matter. (world.md)
-- Using the old tongue draws the attention of the Hollow. (ch_03)
--->
+- 神兽在现代城市待得越久，身上的灵力会逐渐退化，最终变成普通动物甚至消散 (world.md)
+- 敛妖会使用的强声波网和电磁囚笼会对神兽造成极大痛苦，切断它们与自然元素的联系 (world.md)
+- 小舟使用“懂兽语”能力时，会短暂失去人类语言，只能发出喵喵或汪汪的叫声 (world.md)
+- 如果超负荷使用“懂兽语”能力，小舟还会逐渐获得动物的习性 (world.md)
+- 毕方喷出的火不仅具有物理效果，还能影响人的情绪，让人感到温暖和勇气 (world.md)
 
 ## Character Facts
-<!-- Example:
-- Kael is left-handed. (ch_01)
-- Vessa has a scar across her left palm. (ch_01)
-- Moren cannot read. He hides this. (characters.md)
-- Kael's mother died in the siege of Vael. (characters.md)
--->
+- 林小舟10岁 (characters.md)
+- 林小舟内向，渴望被看见但又害怕被关注 (characters.md)
+- 林小舟小时候在一次学校演讲中因为紧张而结巴，被同学嘲笑 (characters.md)
+- 林小舟害怕在众人面前说话，担心再次被嘲笑 (characters.md)
+- 林小舟认为只有保持沉默才能避免被嘲笑和伤害 (characters.md)
+- 林小舟想要送毕方回到神话世界，同时躲避小区保安的追捕 (characters.md)
+- 林小舟需要学会勇敢地发出自己的声音，不再害怕被关注 (characters.md)
+- 林小舟能够主动寻找解决问题的方法，但常常因为害怕而犹豫不决 (characters.md)
+- 林小舟善良、真诚，容易引起读者的同情和支持 (characters.md)
+- 林小舟在处理日常问题时表现得一般，但在关键时刻能够发挥出意想不到的能力 (characters.md)
+- 林小舟从内向、害怕到勇敢、自信 (characters.md)
+- 林小舟喜欢咬指甲，紧张时会摸耳朵 (characters.md)
+- 林小舟在紧张时会低头，不敢直视对方的眼睛 (characters.md)
+- 林小舟知道奶奶其实是守门人法门传承者，但她似乎忘记了这一点 (characters.md)
+- 林小舟曾经在梦中见过建木，但醒来后总是记不清细节 (characters.md)
+- 奶奶70岁 (characters.md)
+- 奶奶是退休的守门人法门传承者，看似患有阿尔茨海默症 (characters.md)
+- 奶奶年轻时因频繁使用守门人法门而逐渐失去记忆 (characters.md)
+- 奶奶记忆模糊，常常忘记重要的事情 (characters.md)
+- 奶奶认为只要不使用法门，就能保持记忆清晰 (characters.md)
+- 奶奶想要保护孙子小舟，帮助他完成任务 (characters.md)
+- 奶奶需要接受自己的记忆衰退，相信小舟能够独立解决问题 (characters.md)
+- 奶奶行动较慢，但会在关键时刻提供关键信息 (characters.md)
+- 奶奶慈祥、智慧，深受小舟和其他人的喜爱 (characters.md)
+- 奶奶尽管记忆力衰退，依然拥有丰富的经验和知识 (characters.md)
+- 奶奶从依赖法门到接受记忆衰退 (characters.md)
+- 奶奶喜欢抚摸小舟的头，用手指轻轻敲打桌面 (characters.md)
+- 奶奶在思考时会皱眉，有时会突然陷入沉思 (characters.md)
+- 奶奶知道建木的根系正在被破坏，但不知道具体原因 (characters.md)
+- 奶奶曾经是守门人法门传承者的领袖之一，但因为过度使用法门而被迫退休 (characters.md)
+- 小舟的父亲35岁 (characters.md)
+- 小舟的父亲长期在外工作，很少回家 (characters.md)
+- 小舟的父亲因为工作繁忙，错过了许多小舟的成长时刻 (characters.md)
+- 小舟的父亲父子关系疏远，缺乏沟通 (characters.md)
+- 小舟的父亲认为只要努力工作，就能给家人带来幸福 (characters.md)
+- 小舟的父亲想要通过工作赚钱，给家人更好的生活 (characters.md)
+- 小舟的父亲需要花更多时间陪伴家人，尤其是小舟 (characters.md)
+- 小舟的父亲非常积极地工作，但忽略了家庭 (characters.md)
+- 小舟的父亲有责任心，但缺乏与家人的互动 (characters.md)
+- 小舟的父亲在工作中表现出色，但家庭方面表现不佳 (characters.md)
+- 小舟的父亲从忽视家庭到意识到家庭的重要性 (characters.md)
+- 小舟的父亲喜欢打电话，经常查看手机 (characters.md)
+- 小舟的父亲在思考时会用手托住下巴 (characters.md)
+- 小舟的父亲其实已经意识到自己忽视了家庭，但不知如何改变 (characters.md)
+- 小舟的父亲曾经在一次出差中遇到过神兽，但没有告诉任何人 (characters.md)
+- 魏董45岁 (characters.md)
+- 魏董是敛妖会的首领，现代科技公司高管 (characters.md)
+- 魏董曾被一只神兽攻击，导致身体受伤 (characters.md)
+- 魏董对神兽充满恐惧和仇恨 (characters.md)
+- 魏董认为控制神兽才能保证人类的安全 (characters.md)
+- 魏董想要捕捉所有迷失的神兽，抽取灵力用于商业研发 (characters.md)
+- 魏董需要克服对神兽的恐惧，认识到自然与科技的和谐共存 (characters.md)
+- 魏董非常积极地策划和执行计划 (characters.md)
+- 魏董的行为冷酷无情，令人反感 (characters.md)
+- 魏董精通现代科技，但对神话世界的了解有限 (characters.md)
+- 魏董从偏执到更加极端 (characters.md)
+- 魏董喜欢戴墨镜，经常用手扶眼镜 (characters.md)
+- 魏董在愤怒时会握紧拳头 (characters.md)
+- 魏董曾经试图利用神兽的力量治愈自己的伤，但失败了 (characters.md)
+- 魏董有一个隐藏的实验室，专门研究神兽的灵力 (characters.md)
+- 小区保安队长50岁 (characters.md)
+- 小区保安队长代表成人世界的死板规则 (characters.md)
+- 小区保安队长年轻时曾是一名军人，因一次失误被开除 (characters.md)
+- 小区保安队长对规则和秩序有着近乎偏执的坚持 (characters.md)
+- 小区保安队长认为只有严格遵守规则，才能维护社会的稳定 (characters.md)
+- 小区保安队长想要打压一切不符合常理的事物，包括神兽引发的异象 (characters.md)
+- 小区保安队长需要学会灵活应对变化，理解规则的局限性 (characters.md)
+- 小区保安队长积极地执行任务，但方式僵硬 (characters.md)
+- 小区保安队长的行为让人感到压抑和不满 (characters.md)
+- 小区保安队长在执行任务时表现出色，但缺乏灵活性 (characters.md)
+- 小区保安队长从僵硬到更加顽固 (characters.md)
+- 小区保安队长喜欢穿制服，经常整理领带 (characters.md)
+- 小区保安队长在生气时会跺脚 (characters.md)
+- 小区保安队长曾因一次失误被军队开除，这是他一生的耻辱 (characters.md)
+- 小区保安队长其实对神兽的存在感到好奇，但不敢表现出来 (characters.md)
+- 怪咖同学10岁 (characters.md)
+- 怪咖同学痴迷都市传说的话痨，小舟的朋友 (characters.md)
+- 怪咖同学从小就对神秘事物充满兴趣，但常常被同学嘲笑 (characters.md)
+- 怪咖同学感到孤独，渴望被理解和接纳 (characters.md)
+- 怪咖同学认为只有通过讲述都市传说，才能获得别人的关注 (characters.md)
+- 怪咖同学想要帮助小舟完成任务，证明自己的价值 (characters.md)
+- 怪咖同学需要学会真实地表达自己，不再依赖夸张的故事吸引注意 (characters.md)
+- 怪咖同学积极地参与冒险，但有时过于冲动 (characters.md)
+- 怪咖同学热情、有趣，但有时让人感到厌烦 (characters.md)
+- 怪咖同学在处理实际问题时表现一般，但对都市传说有丰富的知识 (characters.md)
+- 怪咖同学从依赖故事到真实表达 (characters.md)
+- 怪咖同学喜欢摆弄一些奇怪的小玩意，如放大镜、指南针 (characters.md)
+- 怪咖同学在兴奋时会手舞足蹈 (characters.md)
+- 怪咖同学其实非常害怕黑暗，但从未告诉过任何人 (characters.md)
+- 怪咖同学曾经在一次探险中遇到过神兽，但没有告诉小舟 (characters.md)
+- 班长10岁 (characters.md)
+- 班长遵守规则但内心渴望冒险 (characters.md)
+- 班长从小被父母教育要遵守规则，做一个好孩子 (characters.md)
+- 班长内心充满对冒险的渴望，但不敢表现出来 (characters.md)
+- 班长认为只有遵守规则，才能得到别人的认可 (characters.md)
+- 班长想要帮助小舟完成任务，同时维持班级的秩序 (characters.md)
+- 班长需要学会在规则和冒险之间找到平衡，不再压抑内心的渴望 (characters.md)
+- 班长积极参与班级事务，但对冒险有所顾虑 (characters.md)
+- 班长认真负责，但有时显得过于严肃 (characters.md)
+- 班长在处理班级事务时表现出色，但对冒险缺乏经验 (characters.md)
+- 班长从压抑到释放内心的渴望 (characters.md)
+- 班长喜欢整理书包，经常检查作业 (characters.md)
+- 班长在紧张时会咬笔帽 (characters.md)
+- 班长其实非常羡慕小舟和怪咖同学的冒险精神 (characters.md)
+- 班长曾经在一次课外活动中遇到过神兽，但没有告诉任何人 (characters.md)
 
 ## Political / Factional
-<!-- Example:
-- The Accord of Tasren was signed by three of the five houses. (world.md)
-- House Drennan controls the salt trade. (world.md)
-- The Temple does not recognize secular law within its walls. (ch_05)
--->
+- 守门人法门传承者负责维护两个世界的平衡，主张将所有越界的神兽无情封印 (world.md)
+- 敛妖会由一个被神兽伤害过的现代科技公司高管领导，利用现代科技捕捉迷失的神兽 (world.md)
+- 归乡者是迷失在城市中渴望回到山海世界的妖怪群体 (world.md)
+- 成人世界的死板规则通过保安、教导主任等角色，对神兽引发的异象进行无情打压 (world.md)
+- 守门人和敛妖会形成了对立的两极，前者保守，后者激进 (world.md)
+- 敛妖会的非法活动导致城市治安恶化 (world.md)
+- 小舟的家庭因奶奶的特殊身份而受到牵连，家庭关系紧张 (world.md)
 
 ## Cultural
-<!-- Example:
-- In Tasren, the dead are burned, never buried. (world.md)
-- Naming a child before its first moon is considered bad luck. (ch_06)
-- The color white is associated with mourning, not black. (world.md)
--->
+- 每年清明节，人们会祭拜祖先，祈求保佑 (world.md)
+- 端午节赛龙舟、吃粽子，纪念屈原 (world.md)
+- 中秋节赏月、吃月饼，象征团圆 (world.md)
+- 春节贴春联、放鞭炮、吃年夜饭，庆祝新年的到来 (world.md)
+- 元宵节猜灯谜、吃汤圆，象征团圆和幸福 (world.md)
+- 七夕节牛郎织女相会的日子，情侣们会互赠礼物，表达爱意 (world.md)
+- 成年人普遍认为神兽是迷信的产物，谈论神兽会被视为不成熟 (world.md)
+- 老城区的居民相信夜晚会有神兽出没，容易遇到危险 (world.md)
+- 春节期间，人们会穿上传统的汉服，庆祝新年 (world.md)
+- 学生们在校期间必须穿统一的校服，以示规范 (world.md)
+- 男孩子在18岁生日那天，会举行成人礼，象征从少年到成人的转变 (world.md)
 
-## Established In-Story (things that happened in chapters)
-<!-- Example:
-- Kael killed the messenger in ch_03. This cannot be undone.
-- Vessa revealed her tattoo to Moren in ch_07. He now knows.
-- The bridge at Ashenmoor was destroyed in ch_09. It's gone.
--->
+## Established In-Story
+- 今年夏天神兽频繁出现在现代城市，引发各种自然现象异常 (world.md)
+- 小区保安队长开始对异象进行打压 (world.md)
+- 敛妖会魏董领导的地下组织加紧捕捉神兽，试图抽取灵力用于商业研发 (world.md)
+- 支撑现实与神话世界结界的上古神树“建木”，其深埋在地底的根系正被过度开发的城市地铁工程和敛妖会的秘密挖掘所破坏 (world.md)
+- 小舟在奶奶家老弄堂的废品回收站里捡到了一只只有巴掌大小、会喷火烤红薯的《山海经》神兽“毕方” (seed.txt)

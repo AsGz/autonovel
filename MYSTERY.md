@@ -1,20 +1,18 @@
 # THE CENTRAL MYSTERY
 ### Author's Eyes Only — Not for AI agent context during drafting
 
----
+**核心真相 (The Truth)：**
+为什么今年夏天神兽会大规模迷失到现代城市？
+真相：支撑现实世界与山海神话世界之间结界的上古神树“建木”，其深埋在地底的根系正被过度开发的城市地铁工程（尤其是“敛妖会”以此为掩护进行的秘密挖掘）所破坏。
 
-<!-- Define the central secret of your novel here during the foundation
-phase. This is the thing the reader discovers at the climax — the
-recontextualization that makes everything before it mean something
-different.
+**谜团的呈现与线索 (Clues & Build-up)：**
+- 小舟的奶奶经常忘记一些事情，这并不是阿尔茨海默症，而是因为作为“守门人”，她不得不频繁抽取自己的记忆来强行修补建木根系周围的结界裂缝。
+- 城市夏天离奇的冰雹和暴雨（实际上是“夫诸”在地下迷宫寻找干净水源引起的），掩盖了地下施工引发的地质震动。
+- 敛妖会声称他们的科技只是在“研究”这些动物，实际上他们已经挖到了建木的根部，试图抽取维持世界的终极灵力。
 
-Good mysteries have:
-  - A question that can be asked in one sentence
-  - An answer that recontextualizes the entire story
-  - No right answer (moral ambiguity)
-  - A physical manifestation in the world (not just information)
-  - A choice the protagonist must make that has real cost
+**主角的最终抉择 (The Climactic Choice)：**
+在小说的高潮，小舟面临着两难：
+1. 帮助守门人彻底封死结界，这意味着迷失在现代城市的神兽（包括他最好的朋友毕方）将永远无法回家，最终灵力衰竭而死。
+2. 摧毁敛妖会的挖掘装置并打碎结界，让神兽们回家，但这也会让两个世界产生不可逆转的融合，人类的现代生活将迎来彻底的剧变。
 
-This file should NOT be loaded into the writing agent's context during
-the drafting phase. The mystery should emerge from the world and
-characters, not be stated explicitly in the prose until the reveal. -->
+小舟必须在这个过程中，用他自己找回的声音和勇气，给出一个意想不到的第三种答案。

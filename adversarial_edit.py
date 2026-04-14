@@ -42,7 +42,7 @@ def call_judge(prompt, max_tokens=8000):
         ),
         "messages": [{"role": "user", "content": prompt}],
     }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=300)
+    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=900)
     resp.raise_for_status()
     return resp.json()["content"][0]["text"]
 

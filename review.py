@@ -54,7 +54,7 @@ def call_opus(prompt, max_tokens=8000):
     print(f"Sending to {REVIEW_MODEL} ({len(prompt):,} chars)...", file=sys.stderr)
     resp = httpx.post(
         f"{API_BASE}/v1/messages",
-        headers=headers, json=payload, timeout=600,
+        headers=headers, json=payload, timeout=900,
     )
     resp.raise_for_status()
     return resp.json()["content"][0]["text"]

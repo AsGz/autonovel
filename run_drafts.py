@@ -5,7 +5,7 @@ import sys
 import re
 import json
 
-def run(cmd, timeout=600):
+def run(cmd, timeout=900):
     r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
     return r.stdout + r.stderr, r.returncode
 
@@ -23,7 +23,7 @@ def pattern_check(ch):
     return words, didnot, thought
 
 def spot_eval(ch):
-    out, rc = run(f'.venv/bin/python3 evaluate.py --chapter={ch}', timeout=300)
+    out, rc = run(f'.venv/bin/python3 evaluate.py --chapter={ch}', timeout=900)
     m_overall = re.search(r'overall_score: ([\d.]+)', out)
     m_raw = re.search(r'raw_judge_score: (\d+)', out)
     if m_overall and m_raw:

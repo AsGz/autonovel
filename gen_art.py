@@ -71,7 +71,7 @@ def fal_generate(prompt, resolution="1K", aspect_ratio="auto", seed=None):
     resp = httpx.post(
         FAL_URL,
         headers={"Authorization": f"Key {FAL_KEY}", "Content-Type": "application/json"},
-        json=payload, timeout=300,
+        json=payload, timeout=900,
     )
     resp.raise_for_status()
     data = resp.json()
@@ -96,7 +96,7 @@ def fal_edit(prompt, image_urls, resolution="1K", aspect_ratio="1:1", seed=None)
     resp = httpx.post(
         FAL_EDIT_URL,
         headers={"Authorization": f"Key {FAL_KEY}", "Content-Type": "application/json"},
-        json=payload, timeout=300,
+        json=payload, timeout=900,
     )
     resp.raise_for_status()
     data = resp.json()
