@@ -34,6 +34,8 @@ def call_writer(prompt, max_tokens=8000):
         "messages": [{"role": "user", "content": prompt}],
     }
     resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=900)
+    if resp.status_code != 200:
+        print(f"HTTP Error {resp.status_code}: {resp.text}", file=sys.stderr)
     resp.raise_for_status()
     return resp.json()["content"][0]["text"]
 
@@ -49,13 +51,12 @@ voice_lines = voice.split('\n')
 part2_start = next(i for i, l in enumerate(voice_lines) if 'Part 2' in l)
 voice_part2 = '\n'.join(voice_lines[part2_start:])
 
-prompt = f"""Build a complete chapter outline for this fantasy novel. Target: 22-26 chapters,
-~80,000 words total (~3,000-4,000 words per chapter).
+prompt1 = f"""Build PART 1 (Act I and Act II, approx. Chapters 1-12) of a chapter outline for this fantasy novel. Target for the FULL novel is 22-26 chapters. You are ONLY generating the first half right now.
 
 SEED CONCEPT:
 {seed}
 
-THE CENTRAL MYSTERY (author's eyes only -- reader discovers gradually):
+THE CENTRAL MYSTERY (author's eyes only):
 {mystery}
 
 WORLD BIBLE:
@@ -67,64 +68,85 @@ CHARACTER REGISTRY:
 VOICE (tone and register):
 {voice_part2}
 
-CRAFT REFERENCE (structures to follow):
+CRAFT REFERENCE:
 {craft}
 
 BUILD THE OUTLINE WITH:
 
 ## Act Structure
-Map out Act I (0-23%), Act II Part 1 (23-50%), Act II Part 2 (50-77%), Act III (77-100%).
+Map out Act I (0-23%) and Act II Part 1 (23-50%).
 State the percentage marks for the key novel.
 
-## Chapter-by-Chapter Outline
+## Chapter-by-Chapter Outline (Chapters 1 to 12 ONLY)
 
 For EACH chapter, provide:
 ### Ch N: [Title]
 - **POV:** (Main character, third-person limited)
 - **Location:** Which districts/locations
-- **Save the Cat beat:** Which beat this chapter serves (Opening Image, Setup, Catalyst, etc.)
+- **Save the Cat beat:** Which beat this chapter serves
 - **% mark:** Where this falls in the novel
 - **Emotional arc:** Starting emotion → ending emotion
 - **Try-fail cycle:** Yes-but / No-and / No-but / Yes-and
 - **Beats:** 3-5 specific scene beats that must happen
 - **Plants:** Foreshadowing elements planted in this chapter
 - **Payoffs:** Foreshadowing elements that pay off here
-- **Character movement:** What changes for the protagonist (or other characters) by chapter's end
-- **The lie:** How the protagonist's lie or core flaw is reinforced or challenged in this chapter
+- **Character movement:** What changes for the protagonist
+- **The lie:** How the protagonist's lie is reinforced or challenged
 - **~Word count target:** for pacing
 
+KEY PLOT ARCHITECTURE (PART 1):
+Act I (Ch 1-6ish): Establish the protagonist's world, their pain, the setting, and their relationships. Plant the mystery early. Catalyst: an inciting incident forces the protagonist to act.
+Act II Part 1 (Ch 7-12ish): Investigation or exploration. Midpoint: A false victory or defeat.
+
+CONSTRAINTS:
+- At least 2 chapters in this part should be "quiet"
+- Vary the try-fail types: 60%+ should be "yes-but" or "no-and"
+"""
+
+print("Calling writer model (Part 1 - Chapters 1-12)...", file=sys.stderr)
+part1_result = call_writer(prompt1, max_tokens=6000)
+
+prompt2 = f"""Now, build PART 2 (Act II Part 2 and Act III, approx. Chapters 13 to End) AND the Foreshadowing Ledger for the fantasy novel outline.
+
+PART 1 OF THE OUTLINE (For Context):
+{part1_result}
+
+SEED CONCEPT:
+{seed}
+
+THE CENTRAL MYSTERY:
+{mystery}
+
+WORLD BIBLE:
+{world}
+
+CHARACTER REGISTRY:
+{characters}
+
+BUILD PART 2 OF THE OUTLINE WITH:
+
+## Act Structure
+Map out Act II Part 2 (50-77%) and Act III (77-100%).
+
+## Chapter-by-Chapter Outline (Chapters 13 to the End ONLY)
+(Use the exact same format as Part 1 for each chapter)
+
 ## Foreshadowing Ledger
-
-A table tracking every planted thread:
+A table tracking every planted thread across BOTH Part 1 and Part 2:
 | Thread | Planted (Ch) | Reinforced (Ch) | Payoff (Ch) | Type |
-
 Include at LEAST 15 threads. Types: object, dialogue, action, symbolic, structural.
 
-KEY PLOT ARCHITECTURE:
-
-Act I (Ch 1-6ish): Establish the protagonist's world, their pain, the setting, and their relationships.
-Plant the mystery or central conflict early.
-Catalyst: an inciting incident forces the protagonist to act.
-
-Act II Part 1 (Ch 7-12ish): Investigation or exploration. The protagonist digs into the central conflict, encounters allies and enemies, and learns the rules.
-Midpoint: A false victory or defeat that changes their approach or reveals a partial truth.
-
-Act II Part 2 (Ch 13-18ish): Pressure mounts. The antagonists close in. Secrets begin to surface. The protagonist's lie is increasingly unsustainable.
-All Is Lost: The protagonist faces their darkest moment and learns the full truth.
-
-Act III (Ch 19-24ish): The protagonist understands the core truth and must make a choice.
-The climax plays out using the established rules and magic system of the world.
-The resolution shows the aftermath of their choice.
+KEY PLOT ARCHITECTURE (PART 2):
+Act II Part 2 (Ch 13-18ish): Pressure mounts. The antagonists close in. Secrets begin to surface. All Is Lost: The protagonist faces their darkest moment.
+Act III (Ch 19-24ish): The protagonist understands the core truth and must make a choice. The climax plays out using the established rules and magic system. The resolution shows the aftermath.
 
 CONSTRAINTS:
 - The climax must be mechanically resolvable using established magic system rules
-- The plot should weave the central mystery with the protagonist's character arc
 - The Stability Trap: bad things must stay bad. Not everything resolves cleanly.
-- At least 3 chapters should be "quiet" -- character-focused, low-action, emotionally rich
-- Vary the try-fail types: 60%+ should be "yes-but" or "no-and"
-- The foreshadowing ledger must have plant-to-payoff distances of at least 3 chapters
 """
 
-print("Calling writer model...", file=sys.stderr)
-result = call_writer(prompt)
-print(result)
+print("Calling writer model (Part 2 - Chapters 13 to End + Ledger)...", file=sys.stderr)
+part2_result = call_writer(prompt2, max_tokens=6000)
+
+print(part1_result)
+print("\n" + part2_result)

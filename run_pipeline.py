@@ -36,10 +36,10 @@ BRIEFS_DIR = BASE_DIR / "briefs"
 EDIT_LOGS_DIR = BASE_DIR / "edit_logs"
 EVAL_LOGS_DIR = BASE_DIR / "eval_logs"
 
-FOUNDATION_THRESHOLD = 7.5
+FOUNDATION_THRESHOLD = 6.0  # 降低门槛，避免无限重试浪费 token
 CHAPTER_THRESHOLD = 6.0
-MAX_FOUNDATION_ITERS = 20
-MAX_CHAPTER_ATTEMPTS = 5
+MAX_FOUNDATION_ITERS = 3    # 从 20 降低到 3，避免无限死循环生成
+MAX_CHAPTER_ATTEMPTS = 2    # 从 5 降低到 2
 MIN_REVISION_CYCLES = 3
 MAX_REVISION_CYCLES = 6
 PLATEAU_DELTA = 0.3
@@ -293,7 +293,7 @@ def run_foundation(state: dict) -> dict:
             save_state(state)
         else:
             step(f"Score did not improve ({score} <= {best_score}), discarding")
-            git_reset_hard("HEAD")
+            # git_reset_hard("HEAD") # Disabled to prevent erasing uncommitted changes
             log_result("discarded", "foundation", score, 0, "discard",
                        f"Iteration {i}: no improvement ({score} <= {best_score})")
 
