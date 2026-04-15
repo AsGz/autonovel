@@ -52,7 +52,12 @@ def extract_key_passages(text):
 def main():
     summaries = []
     
-    for ch in range(1, 20):
+    total_chapters = len(list(CHAPTERS_DIR.glob("ch_*.md")))
+    if total_chapters == 0:
+        print("No chapters found.")
+        return
+
+    for ch in range(1, total_chapters + 1):
         path = CHAPTERS_DIR / f"ch_{ch:02d}.md"
         text = path.read_text()
         wc = len(text.split())
@@ -80,7 +85,7 @@ def main():
         print(f"Ch {ch}: summarized ({wc}w)")
     
     # Calculate total word count
-    total_wc = sum(len((CHAPTERS_DIR / f"ch_{c:02d}.md").read_text().split()) for c in range(1, 20))
+    total_wc = sum(len((CHAPTERS_DIR / f"ch_{c:02d}.md").read_text().split()) for c in range(1, total_chapters + 1))
     
     # Assemble
     full = f"""# NOVEL ARC SUMMARY

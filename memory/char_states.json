@@ -1,0 +1,22 @@
+{
+  "characters": [
+    {
+      "name": "林小舟",
+      "location": "百妖街",
+      "emotional_state": "充满希望和归属感，决心保护朋友",
+      "key_relationships": ["毕方", "帝江"]
+    },
+    {
+      "name": "毕方",
+      "location": "百妖街",
+      "emotional_state": "坚定而温柔，关心同伴",
+      "key_relationships": ["林小舟", "帝江"]
+    },
+    {
+      "name": "帝江",
+      "location": "百妖街",
+      "emotional_state": "平静且安心，喜欢音乐",
+      "key_relationships": ["林小舟", "毕方"]
+    }
+  ]
+}

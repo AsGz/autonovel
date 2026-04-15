@@ -74,6 +74,12 @@ def main():
     outline = load_file(BASE_DIR / "outline.md")
     canon = load_file(BASE_DIR / "canon.md")
     
+    # Load memory context
+    MEMORY_DIR = BASE_DIR / "memory"
+    char_states = load_file(MEMORY_DIR / "char_states.json")
+    story_summary = load_file(MEMORY_DIR / "story_summary.md")
+    discovered_lore = load_file(MEMORY_DIR / "discovered_lore.md")
+    
     # Chapter-specific context
     chapter_outline = extract_chapter_outline(outline, chapter_num)
     next_chapter = extract_next_chapter_outline(outline, chapter_num)
@@ -105,6 +111,17 @@ WORLD BIBLE (reference for worldbuilding details):
 
 CHARACTER REGISTRY (reference for speech patterns and behavior):
 {characters}
+
+--- DYNAMIC MEMORY ---
+CHARACTER STATES (current physical/emotional states):
+{char_states}
+
+STORY SUMMARY (what has happened so far):
+{story_summary}
+
+DISCOVERED LORE (new facts/rules discovered so far):
+{discovered_lore}
+----------------------
 
 WRITING INSTRUCTIONS:
 1. Write the COMPLETE chapter. Target ~3,200 words. Do not truncate or summarize.

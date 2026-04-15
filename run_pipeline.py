@@ -19,6 +19,7 @@ import argparse
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 from datetime import datetime
@@ -121,10 +122,20 @@ def run_tool(cmd: str, timeout: int = 600, check: bool = False) -> subprocess.Co
     """
     step(f"RUN: {cmd}")
     try:
-        result = subprocess.run(
-            cmd, shell=True, capture_output=True, text=True,
-            timeout=timeout, cwd=str(BASE_DIR),
-        )
+        with subprocess.Popen(
+            cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            cwd=str(BASE_DIR), preexec_fn=os.setsid
+        ) as process:
+            try:
+                stdout, stderr = process.communicate(timeout=timeout)
+                retcode = process.poll()
+            except subprocess.TimeoutExpired:
+                print(f"    ERROR: timed out after {timeout}s")
+                os.killpg(process.pid, signal.SIGKILL)
+                stdout, stderr = process.communicate()
+                return subprocess.CompletedProcess(cmd, returncode=-1, stdout=stdout, stderr="TIMEOUT")
+            
+        result = subprocess.CompletedProcess(cmd, returncode=retcode, stdout=stdout, stderr=stderr)
         if result.returncode != 0:
             print(f"    WARN: exit code {result.returncode}")
             stderr_preview = (result.stderr or "")[:300]
@@ -134,11 +145,9 @@ def run_tool(cmd: str, timeout: int = 600, check: bool = False) -> subprocess.Co
             raise subprocess.CalledProcessError(
                 result.returncode, cmd, result.stdout, result.stderr)
         return result
-    except subprocess.TimeoutExpired:
-        print(f"    ERROR: timed out after {timeout}s")
-        # Return a fake CompletedProcess for graceful handling
-        fake = subprocess.CompletedProcess(cmd, returncode=-1, stdout="", stderr="TIMEOUT")
-        return fake
+    except Exception as e:
+        print(f"    ERROR: {e}")
+        return subprocess.CompletedProcess(cmd, returncode=-1, stdout="", stderr=str(e))
 
 
 def uv_run(script: str, timeout: int = 600) -> subprocess.CompletedProcess:
@@ -359,8 +368,12 @@ def run_drafting(state: dict) -> dict:
             step(f"Chapter {ch} score: {score}")
 
             if score >= CHAPTER_THRESHOLD:
+                # Update dynamic memory
+                step(f"Updating memory based on Chapter {ch}...")
+                uv_run(f"update_memory.py {ch}", timeout=900)
+
                 commit_hash = git_add_commit(
-                    f"ch{ch:02d}: score {score}, {word_count}w")
+                    f"ch{ch:02d}: score {score}, {word_count}w, memory updated")
                 log_result(commit_hash, f"ch{ch:02d}", score, word_count,
                            "keep", f"Chapter {ch} (attempt {attempt})")
                 state["chapters_drafted"] = ch
