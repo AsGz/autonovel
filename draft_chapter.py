@@ -36,7 +36,8 @@ def call_writer(prompt, max_tokens=8000):
             "You never use words from the banned list. You show, never tell emotions. "
             "Your prose is specific, sensory, grounded. Metaphors come from the character's "
             "experience. You vary sentence length. You trust the reader. "
-            "You write the FULL chapter -- do not truncate, summarize, or skip ahead."
+            "You write the FULL chapter -- do not truncate, summarize, or skip ahead. "
+            "CRITICAL: You MUST write the chapter entirely in Simplified Chinese (简体中文)."
         ),
         "messages": [{"role": "user", "content": prompt}],
     }
@@ -169,6 +170,7 @@ PATTERNS TO AVOID (these have been flagged in previous chapters):
     slightly wrong. The protagonist's dialogue must match their age and background. They do not speak in polished epigrams unless it fits their character.
 
 Write the chapter now. Full text, beginning to end.
+CRITICAL: The output MUST be entirely in Simplified Chinese (简体中文).
 """
 
     print(f"Drafting Chapter {chapter_num}...", file=sys.stderr)

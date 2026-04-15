@@ -138,9 +138,10 @@ def run_tool(cmd: str, timeout: int = 600, check: bool = False) -> subprocess.Co
         result = subprocess.CompletedProcess(cmd, returncode=retcode, stdout=stdout, stderr=stderr)
         if result.returncode != 0:
             print(f"    WARN: exit code {result.returncode}")
-            stderr_preview = (result.stderr or "")[:300]
+            # print the last 1000 chars of stderr so we can see the actual exception
+            stderr_preview = (result.stderr or "")[-1000:]
             if stderr_preview:
-                print(f"    stderr: {stderr_preview}")
+                print(f"    stderr:\n{stderr_preview}")
         if check and result.returncode != 0:
             raise subprocess.CalledProcessError(
                 result.returncode, cmd, result.stdout, result.stderr)
@@ -389,11 +390,11 @@ def run_drafting(state: dict) -> dict:
                     run_tool(f"git checkout -- chapters/ch_{ch:02d}.md 2>/dev/null || true")
 
         if not drafted:
-            step(f"WARNING: Chapter {ch} failed all {MAX_CHAPTER_ATTEMPTS} attempts, "
-                 f"keeping last attempt and moving on")
-            # Keep whatever we have and commit it
+            step(f"WARNING: Chapter {ch} failed all {MAX_CHAPTER_ATTEMPTS} attempts.")
+            # Check if we at least have a partial/poorly scored chapter
             ch_file = CHAPTERS_DIR / f"ch_{ch:02d}.md"
-            if ch_file.exists():
+            if ch_file.exists() and ch_file.stat().st_size > 100:
+                step("Keeping last attempt and moving on...")
                 word_count = len(ch_file.read_text().split())
                 commit_hash = git_add_commit(
                     f"ch{ch:02d}: best-effort after {MAX_CHAPTER_ATTEMPTS} attempts")
@@ -401,13 +402,16 @@ def run_drafting(state: dict) -> dict:
                            "forced", f"Chapter {ch}: kept after max attempts")
                 state["chapters_drafted"] = ch
                 save_state(state)
+            else:
+                step(f"ERROR: No valid chapter file produced for Chapter {ch}. Halting pipeline.")
+                return state  # Halt the pipeline, do not advance to revision
 
-    # All chapters drafted
-    state["phase"] = "revision"
-    state["current_focus"] = "full_novel"
-    state["chapters_drafted"] = total
-    state["revision_cycle"] = 0
-    save_state(state)
+    # Advance to revision only if all chapters are drafted
+    if state.get("chapters_drafted", 0) == total:
+        state["phase"] = "revision"
+        state["current_focus"] = "full_novel"
+        state["revision_cycle"] = 0
+        save_state(state)
 
     total_words = count_words_in_chapters()
     banner(f"DRAFTING COMPLETE — {total} chapters, {total_words} words")
