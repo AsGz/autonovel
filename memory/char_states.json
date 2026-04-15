@@ -2,21 +2,21 @@
   "characters": [
     {
       "name": "林小舟",
-      "location": "公园",
+      "location": "山海神话世界",
       "emotional_state": "坚定而勇敢，决心保护朋友并完成使命",
-      "key_relationships": ["毕方", "帝江", "奶奶", "夫诸", "旋龟"]
+      "key_relationships": ["毕方", "帝江", "奶奶", "夫诸", "旋龟", "当康"]
     },
     {
       "name": "毕方",
-      "location": "公园",
+      "location": "山海神话世界",
       "emotional_state": "坚定且充满希望，支持小舟的决定",
-      "key_relationships": ["林小舟", "帝江", "奶奶", "夫诸", "旋龟"]
+      "key_relationships": ["林小舟", "帝江", "奶奶", "夫诸", "旋龟", "当康"]
     },
     {
       "name": "帝江",
-      "location": "公园",
+      "location": "山海神话世界",
       "emotional_state": "平静且安心，继续用音乐安抚同伴",
-      "key_relationships": ["林小舟", "毕方", "奶奶", "夫诸", "旋龟"]
+      "key_relationships": ["林小舟", "毕方", "奶奶", "夫诸", "旋龟", "当康"]
     },
     {
       "name": "奶奶",
@@ -38,7 +38,7 @@
     },
     {
       "name": "当康",
-      "location": "公园",
+      "location": "山海神话世界",
       "emotional_state": "虚弱但充满希望，感激小舟的帮助",
       "key_relationships": ["林小舟", "毕方", "帝江"]
     }
