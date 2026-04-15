@@ -451,7 +451,7 @@ CHARACTER:
   Check for REPEATED STRUCTURAL FORMULAS across characters (e.g.,
   multiple characters using "X. Not Y." or balanced antithesis).
   Check that metaphor domains don't overlap. Check that speech
-  patterns reflect character background (a 14-year-old should not
+  patterns reflect character background (a 10-year-old should not
   sound like a 60-year-old merchant).
 - character_secrets: Each major character's secret should be something
   that, if revealed, changes the plot's trajectory. Vague secrets
@@ -577,7 +577,7 @@ CROSS-CHECKS (perform before scoring):
    summarize instead of dramatize.
 2. DIALOGUE REALISM: Read all dialogue aloud (mentally). Does it
    sound like speech or like written prose? Do characters say things
-   a 14-year-old / 60-year-old / etc. would actually say?
+   a 10-year-old / 60-year-old / etc. would actually say?
 3. SCENE VS SUMMARY: How much of the chapter is in-scene (moment
    by moment, with dialogue and action) vs summary (narrator
    compressing time)? Chapters heavy on summary score lower on

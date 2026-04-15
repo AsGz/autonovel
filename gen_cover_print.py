@@ -14,11 +14,22 @@ RIGHT side = front cover, CENTER = spine, LEFT side = back cover.
 import argparse
 import io
 import sys
+import re
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 BASE_DIR = Path(__file__).parent
 ART_DIR = BASE_DIR / "art"
+
+def get_novel_title():
+    try:
+        seed_text = (BASE_DIR / "seed.txt").read_text(encoding='utf-8')
+        match = re.search(r'TITLE:\s*(.*)', seed_text)
+        if match:
+            return match.group(1).strip()
+    except Exception:
+        pass
+    return "The Novel"
 
 # Standard trade paperback dimensions
 TRIM_W = 5.5   # inches
@@ -45,7 +56,7 @@ def find_font(name, style="Regular"):
 
 def compose_cover(
     art_path,
-    title="The Second Son of the House of Bells",
+    title=get_novel_title(),
     author="Claude Hermes",
     subtitle="A Novel",
     blurb="",
@@ -330,7 +341,7 @@ def compose_cover(
 def main():
     parser = argparse.ArgumentParser(description="Compose print-ready book cover")
     parser.add_argument("art_path", help="Path to panoramic cover art")
-    parser.add_argument("--title", default="The Second Son of the House of Bells")
+    parser.add_argument("--title", default=get_novel_title())
     parser.add_argument("--author", default="Claude Hermes")
     parser.add_argument("--subtitle", default="A Novel")
     parser.add_argument("--blurb", default="")

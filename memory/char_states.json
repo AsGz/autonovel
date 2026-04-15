@@ -2,19 +2,19 @@
   "characters": [
     {
       "name": "林小舟",
-      "location": "奶奶家的小院",
-      "emotional_state": "坚定而勇敢，决心保护朋友并完成使命",
+      "location": "山海神话世界",
+      "emotional_state": "坚定而勇敢，充满成就感，决心完成使命",
       "key_relationships": ["毕方", "帝江", "奶奶", "夫诸", "旋龟", "当康", "耳鼠", "九尾狐", "化蛇"]
     },
     {
       "name": "毕方",
-      "location": "奶奶家的小院",
+      "location": "山海神话世界",
       "emotional_state": "坚定且充满希望，支持小舟的决定",
       "key_relationships": ["林小舟", "帝江", "奶奶", "夫诸", "旋龟", "当康", "耳鼠", "九尾狐", "化蛇"]
     },
     {
       "name": "帝江",
-      "location": "奶奶家的小院",
+      "location": "山海神话世界",
       "emotional_state": "平静且安心，继续用音乐安抚同伴",
       "key_relationships": ["林小舟", "毕方", "奶奶", "夫诸", "旋龟", "当康", "耳鼠", "九尾狐", "化蛇"]
     },
@@ -44,19 +44,19 @@
     },
     {
       "name": "耳鼠",
-      "location": "废弃工厂",
-      "emotional_state": "好奇且愿意帮助小舟一行人",
+      "location": "山海神话世界",
+      "emotional_state": "感激小舟的帮助，成为他们的向导",
       "key_relationships": ["林小舟", "毕方", "帝江"]
     },
     {
       "name": "九尾狐",
-      "location": "老旧小区",
+      "location": "山海神话世界",
       "emotional_state": "狡黠但愿意帮助小舟一行人",
       "key_relationships": ["林小舟", "毕方", "帝江"]
     },
     {
       "name": "化蛇",
-      "location": "废弃游乐场",
+      "location": "山海神话世界",
       "emotional_state": "暴躁但最终被说服，愿意回家",
       "key_relationships": ["林小舟", "毕方", "帝江"]
     }

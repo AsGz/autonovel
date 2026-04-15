@@ -11,10 +11,21 @@ Usage:
 """
 import argparse
 import sys
+import re
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 BASE_DIR = Path(__file__).parent
+
+def get_novel_title():
+    try:
+        seed_text = (BASE_DIR / "seed.txt").read_text(encoding='utf-8')
+        match = re.search(r'TITLE:\s*(.*)', seed_text)
+        if match:
+            return match.group(1).strip()
+    except Exception:
+        pass
+    return "The Novel"
 
 
 def find_font(name, style="Regular"):
@@ -178,7 +189,7 @@ def composite_cover(
 def main():
     parser = argparse.ArgumentParser(description="Composite text over cover art")
     parser.add_argument("art_path", help="Path to the cover art image")
-    parser.add_argument("--title", default="The Second Son of the House of Bells")
+    parser.add_argument("--title", default=get_novel_title())
     parser.add_argument("--author", default="Claude Hermes")
     parser.add_argument("--subtitle", default="A Novel")
     parser.add_argument("--preset", choices=["auto", "dark", "light"], default="auto")
