@@ -114,7 +114,7 @@ def step(text: str):
 # Helpers: subprocess execution
 # ---------------------------------------------------------------------------
 
-def run_tool(cmd: str, timeout: int = 600, check: bool = False) -> subprocess.CompletedProcess:
+def run_tool(cmd: str, timeout: int = 1800, check: bool = False) -> subprocess.CompletedProcess:
     """
     Run a tool as a subprocess, capturing output.
     Uses shell=True so callers can pass full command strings.
@@ -151,7 +151,7 @@ def run_tool(cmd: str, timeout: int = 600, check: bool = False) -> subprocess.Co
         return subprocess.CompletedProcess(cmd, returncode=-1, stdout="", stderr=str(e))
 
 
-def uv_run(script: str, timeout: int = 600) -> subprocess.CompletedProcess:
+def uv_run(script: str, timeout: int = 1800) -> subprocess.CompletedProcess:
     """Shorthand for 'uv run python <script>' from project root."""
     return run_tool(f"uv run python {script}", timeout=timeout)
 
@@ -261,31 +261,31 @@ def run_foundation(state: dict) -> dict:
 
         # 1. Generate planning documents
         step("Generating world bible...")
-        world_res = uv_run("gen_world.py", timeout=900)
+        world_res = uv_run("gen_world.py", timeout=1800)
         if world_res.returncode == 0:
             (BASE_DIR / "world.md").write_text(world_res.stdout)
 
         step("Generating characters...")
-        char_res = uv_run("gen_characters.py", timeout=900)
+        char_res = uv_run("gen_characters.py", timeout=1800)
         if char_res.returncode == 0:
             (BASE_DIR / "characters.md").write_text(char_res.stdout)
 
         step("Generating outline...")
-        out_res = uv_run("gen_outline.py", timeout=900)
+        out_res = uv_run("gen_outline.py", timeout=1800)
         if out_res.returncode == 0:
             (BASE_DIR / "outline.md").write_text(out_res.stdout)
 
         step("Generating canon...")
-        canon_res = uv_run("gen_canon.py", timeout=900)
+        canon_res = uv_run("gen_canon.py", timeout=1800)
         if canon_res.returncode == 0:
             (BASE_DIR / "canon.md").write_text(canon_res.stdout)
 
         step("Running voice fingerprint...")
-        uv_run("voice_fingerprint.py", timeout=900)
+        uv_run("voice_fingerprint.py", timeout=1800)
 
         # 2. Evaluate
         step("Evaluating foundation...")
-        eval_result = uv_run("evaluate.py --phase=foundation", timeout=900)
+        eval_result = uv_run("evaluate.py --phase=foundation", timeout=1800)
         score = parse_score(eval_result.stdout, "overall_score")
         lore = parse_lore_score(eval_result.stdout)
 
@@ -364,14 +364,14 @@ def run_drafting(state: dict) -> dict:
             step(f"Drafted {word_count} words")
 
             # Evaluate
-            eval_result = uv_run(f"evaluate.py --chapter={ch}", timeout=900)
+            eval_result = uv_run(f"evaluate.py --chapter={ch}", timeout=1800)
             score = parse_score(eval_result.stdout, "overall_score")
             step(f"Chapter {ch} score: {score}")
 
             if score >= CHAPTER_THRESHOLD:
                 # Update dynamic memory
                 step(f"Updating memory based on Chapter {ch}...")
-                uv_run(f"update_memory.py {ch}", timeout=900)
+                uv_run(f"update_memory.py {ch}", timeout=1800)
 
                 commit_hash = git_add_commit(
                     f"ch{ch:02d}: score {score}, {word_count}w, memory updated")
@@ -504,20 +504,20 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
 
         # -- Step 1: Adversarial editing pass --
         step("Running adversarial editing on all chapters...")
-        uv_run("adversarial_edit.py all", timeout=900)
+        uv_run("adversarial_edit.py all", timeout=1800)
 
         # -- Step 2: Apply mechanical cuts (only if apply_cuts.py exists) --
         apply_cuts = BASE_DIR / "apply_cuts.py"
         if apply_cuts.exists():
             step("Applying mechanical cuts (OVER-EXPLAIN, REDUNDANT)...")
             run_tool("uv run python apply_cuts.py all "
-                     "--types OVER-EXPLAIN REDUNDANT --min-fat 15", timeout=900)
+                     "--types OVER-EXPLAIN REDUNDANT --min-fat 15", timeout=1800)
         else:
             step("apply_cuts.py not found, skipping mechanical cuts")
 
         # -- Step 3: Reader panel --
         step("Running reader panel evaluation...")
-        uv_run("reader_panel.py", timeout=900)
+        uv_run("reader_panel.py", timeout=1800)
 
         # -- Step 4: Parse panel consensus --
         panel_path = EDIT_LOGS_DIR / "reader_panel.json"
@@ -538,7 +538,7 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
             banner(f"  Revising Ch {ch_num} ({question}) [{idx+1}/{len(consensus_items)}]", ".")
 
             # Snapshot the current chapter score for comparison
-            pre_eval = uv_run(f"evaluate.py --chapter={ch_num}", timeout=900)
+            pre_eval = uv_run(f"evaluate.py --chapter={ch_num}", timeout=1800)
             pre_score = parse_score(pre_eval.stdout, "overall_score")
 
             # Generate revision brief
@@ -546,7 +546,7 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
             gen_brief = BASE_DIR / "gen_brief.py"
             if gen_brief.exists():
                 step(f"Generating brief for Ch {ch_num}...")
-                run_tool(f"uv run python gen_brief.py --panel {ch_num}", timeout=900)
+                run_tool(f"uv run python gen_brief.py --panel {ch_num}", timeout=1800)
                 # gen_brief.py may write to briefs/ — find the most recent brief
                 brief_candidates = sorted(
                     BRIEFS_DIR.glob(f"ch{ch_num:02d}*.md"),
@@ -571,10 +571,10 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
 
             # Run revision
             step(f"Revising Ch {ch_num} with brief {brief_file.name}...")
-            uv_run(f"gen_revision.py {ch_num} {brief_file}", timeout=900)
+            uv_run(f"gen_revision.py {ch_num} {brief_file}", timeout=1800)
 
             # Evaluate revised chapter
-            post_eval = uv_run(f"evaluate.py --chapter={ch_num}", timeout=900)
+            post_eval = uv_run(f"evaluate.py --chapter={ch_num}", timeout=1800)
             post_score = parse_score(post_eval.stdout, "overall_score")
 
             ch_file = CHAPTERS_DIR / f"ch_{ch_num:02d}.md"
@@ -598,7 +598,7 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
 
         # -- Step 6: Full novel evaluation --
         step("Running full novel evaluation...")
-        full_eval = uv_run("evaluate.py --full", timeout=900)
+        full_eval = uv_run("evaluate.py --full", timeout=1800)
         novel_score = parse_score(full_eval.stdout, "novel_score")
 
         if novel_score < 0:
@@ -641,7 +641,7 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
             # Step 1: Generate the review
             step("Sending manuscript to Opus for review...")
             review_result = uv_run(
-                f"review.py --output reviews.md", timeout=900)
+                f"review.py --output reviews.md", timeout=1800)
             
             # Step 2: Parse the review
             step("Parsing review...")
@@ -676,7 +676,7 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
             gen_brief_py = BASE_DIR / "gen_brief.py"
             if gen_brief_py.exists():
                 # Auto mode: picks weakest chapter, cross-references all sources
-                run_tool("uv run python gen_brief.py --auto", timeout=900)
+                run_tool("uv run python gen_brief.py --auto", timeout=1800)
                 
                 # Find any generated briefs and apply the top one
                 recent_briefs = sorted(
@@ -689,7 +689,7 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
                     if ch_match:
                         ch_num = int(ch_match.group(1))
                         step(f"Revising Ch {ch_num} from review brief...")
-                        uv_run(f"gen_revision.py {ch_num} {brief}", timeout=900)
+                        uv_run(f"gen_revision.py {ch_num} {brief}", timeout=1800)
                         git_add_commit(
                             f"review round {rnd}: revise ch{ch_num:02d} from Opus feedback")
             
@@ -700,7 +700,7 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
             if apply_cuts_py.exists():
                 run_tool(
                     "uv run python apply_cuts.py all --types OVER-EXPLAIN REDUNDANT --min-fat 15",
-                    timeout=900)
+                    timeout=1800)
                 git_add_commit(f"review round {rnd}: mechanical cleanup")
             
             step(f"Review round {rnd} complete.")
@@ -730,13 +730,13 @@ def run_export(state: dict) -> dict:
     build_outline = BASE_DIR / "build_outline.py"
     if build_outline.exists():
         step("Rebuilding outline from chapters...")
-        uv_run("build_outline.py", timeout=900)
+        uv_run("build_outline.py", timeout=1800)
 
     # 2. Build arc summary
     build_arc = BASE_DIR / "build_arc_summary.py"
     if build_arc.exists():
         step("Building arc summary...")
-        uv_run("build_arc_summary.py", timeout=900)
+        uv_run("build_arc_summary.py", timeout=1800)
 
     # 3. Concatenate chapters into manuscript.md
     step("Building manuscript.md...")
@@ -768,7 +768,7 @@ def run_export(state: dict) -> dict:
             tectonic_check = run_tool("which tectonic", timeout=10)
             if tectonic_check.returncode == 0:
                 step("Typesetting PDF with tectonic...")
-                result = run_tool("tectonic typeset/novel.tex", timeout=900)
+                result = run_tool("tectonic typeset/novel.tex", timeout=1800)
                 if result.returncode == 0:
                     step("PDF generated: typeset/novel.pdf")
                 else:

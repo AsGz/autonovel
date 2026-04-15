@@ -74,7 +74,7 @@ def call_claude(prompt, max_tokens=8000):
             "temperature": 0.1,
             "messages": [{"role": "user", "content": prompt}],
         },
-        timeout=900,
+        timeout=1800,
     )
     resp.raise_for_status()
     return resp.json()["content"][0]["text"]

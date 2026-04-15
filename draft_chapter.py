@@ -53,8 +53,9 @@ def load_file(path):
 
 def extract_chapter_outline(outline_text, chapter_num):
     """Extract a specific chapter's outline entry."""
-    pattern = rf'### Ch {chapter_num}:.*?(?=### Ch {chapter_num + 1}:|## Foreshadowing|$)'
-    match = re.search(pattern, outline_text, re.DOTALL)
+    # Matches both "### Ch 1:" and "### 第1章："
+    pattern = rf'### (?:Ch|第)\s*{chapter_num}\s*(?::|章：).*?(?=### (?:Ch|第)\s*{chapter_num + 1}\s*(?::|章：)|## 伏笔账本|## Foreshadowing|$)'
+    match = re.search(pattern, outline_text, re.DOTALL | re.IGNORECASE)
     return match.group(0).strip() if match else "(not found)"
 
 def extract_next_chapter_outline(outline_text, chapter_num):

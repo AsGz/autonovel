@@ -31,7 +31,7 @@ def call_writer(prompt, max_tokens=4000):
         "system": "You summarize novel chapters precisely. State what HAPPENS, what CHANGES, and what QUESTIONS are left open. No evaluation. No praise. Just events and shifts.",
         "messages": [{"role": "user", "content": prompt}],
     }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=120)
+    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=1800)
     resp.raise_for_status()
     return resp.json()["content"][0]["text"]
 

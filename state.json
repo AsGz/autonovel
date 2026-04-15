@@ -1,10 +1,10 @@
 {
-  "phase": "revision",
-  "current_focus": "full_novel",
+  "phase": "drafting",
+  "current_focus": "chapter_drafting",
   "iteration": 4,
   "foundation_score": 7.4,
   "lore_score": 7.4,
-  "chapters_drafted": 18,
+  "chapters_drafted": 1,
   "chapters_total": 18,
   "novel_score": 0.0,
   "revision_cycle": 0,

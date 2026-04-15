@@ -298,7 +298,7 @@ def call_judge(prompt, max_tokens=2000):
         f"{API_BASE_URL}/v1/messages",
         headers=headers,
         json=payload,
-        timeout=180,
+        timeout=1800,
     )
     resp.raise_for_status()
     return resp.json()["content"][0]["text"]
@@ -451,7 +451,7 @@ CHARACTER:
   Check for REPEATED STRUCTURAL FORMULAS across characters (e.g.,
   multiple characters using "X. Not Y." or balanced antithesis).
   Check that metaphor domains don't overlap. Check that speech
-  patterns reflect character background (a 10-year-old should not
+  patterns reflect character background (the protagonist's dialogue must match their age and background)
   sound like a 60-year-old merchant).
 - character_secrets: Each major character's secret should be something
   that, if revealed, changes the plot's trajectory. Vague secrets
@@ -577,7 +577,7 @@ CROSS-CHECKS (perform before scoring):
    summarize instead of dramatize.
 2. DIALOGUE REALISM: Read all dialogue aloud (mentally). Does it
    sound like speech or like written prose? Do characters say things
-   a 10-year-old / 60-year-old / etc. would actually say?
+   the character would actually say?
 3. SCENE VS SUMMARY: How much of the chapter is in-scene (moment
    by moment, with dialogue and action) vs summary (narrator
    compressing time)? Chapters heavy on summary score lower on
@@ -679,7 +679,7 @@ def evaluate_chapter(chapter_num):
 
     # Extract this chapter's outline entry (rough heuristic)
     outline = layers["outline"]
-    ch_pattern = rf'###\s*Ch\s*{chapter_num}\b.*?(?=###\s*Ch\s*\d|## Act|## Foreshadowing|$)'
+    ch_pattern = rf'###\s*(?:Ch|第)\s*{chapter_num}\b.*?(?=###\s*(?:Ch|第)\s*\d|## Act|## 伏笔账本|## Foreshadowing|$)'
     ch_match = re.search(ch_pattern, outline, re.DOTALL)
     chapter_outline = ch_match.group(0) if ch_match else "(outline entry not found)"
 

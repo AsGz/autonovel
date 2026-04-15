@@ -125,7 +125,7 @@ def call_reader(reader_key, arc_summary):
         "system": reader["system"],
         "messages": [{"role": "user", "content": READER_PROMPT.format(arc_summary=arc_summary)}],
     }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=900)
+    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=1800)
     resp.raise_for_status()
     raw = resp.json()["content"][0]["text"]
     

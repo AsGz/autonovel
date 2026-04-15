@@ -2,69 +2,40 @@
   "characters": [
     {
       "name": "林小舟",
-      "location": "奶奶家的小院",
-      "emotional_state": "充满希望和勇气，对未来充满信心，感到前所未有的轻松和愉悦，更加珍惜身边的人和事，心中充满了温暖和勇气，决心继续保护迷失的神兽，并准备好学习更多的守门人法门。他感到一种前所未有的轻松和愉悦，对未来充满期待。在学习新的符文后，他感到一股力量在心中慢慢升起。面对敛妖会的威胁，他坚定地准备迎接新的挑战。",
-      "key_relationships": ["毕方", "帝江", "奶奶", "夫诸", "旋龟", "当康", "耳鼠", "九尾狐", "化蛇", "大宇"]
-    },
-    {
-      "name": "毕方",
-      "location": "山海神话世界",
-      "emotional_state": "满足且安心，回到了自己的家园",
-      "key_relationships": ["林小舟", "帝江", "奶奶", "夫诸", "旋龟", "当康", "耳鼠", "九尾狐", "化蛇"]
-    },
-    {
-      "name": "帝江",
-      "location": "山海神话世界",
-      "emotional_state": "平静且安心，继续用音乐安抚同伴",
-      "key_relationships": ["林小舟", "毕方", "奶奶", "夫诸", "旋龟", "当康", "耳鼠", "九尾狐", "化蛇"]
+      "location": "奶奶家",
+      "emotional_state": "焦虑但逐渐坚定",
+      "key_relationships": {
+        "奶奶": "意识到奶奶的牺牲，决心保护她",
+        "毕方": "更加坚定帮助毕方恢复和返回神话世界的决心"
+      },
+      "physical_state": "手臂上再次浮现青色鳞片，显示出使用兽语的代价"
     },
     {
       "name": "奶奶",
-      "location": "奶奶家的小院",
-      "emotional_state": "慈祥而骄傲，对小舟的成长感到欣慰，并准备教他更多古老的歌谣和法门。她耐心地教导小舟新的法门，对他充满信心。面对敛妖会的威胁，她冷静而坚定，准备应对措施。",
-      "key_relationships": ["林小舟", "毕方", "帝江"]
+      "location": "家中客厅/房间",
+      "emotional_state": "清醒时充满责任感，随后恢复迷离状态",
+      "key_relationships": {
+        "林小舟": "试图保护小舟，但因记忆丧失无法完全做到"
+      },
+      "physical_state": "因使用守门人力量而虚弱，脸色苍白，额头冒汗"
     },
     {
-      "name": "夫诸",
-      "location": "山海神话世界",
-      "emotional_state": "感激小舟的帮助，感到温暖和希望",
-      "key_relationships": ["林小舟", "毕方", "帝江"]
+      "name": "毕方",
+      "location": "奶奶家客厅（后藏于沙发下）",
+      "emotional_state": "虚弱但信任小舟",
+      "key_relationships": {
+        "林小舟": "依赖小舟的帮助"
+      },
+      "physical_state": "濒死状态有所缓解，但仍虚弱"
     },
     {
-      "name": "旋龟",
-      "location": "百妖街",
-      "emotional_state": "感激小舟的帮助，成为他们的朋友，眼中闪烁着友好的光芒。它同意帮助小舟通知其他神兽躲避敛妖会的搜查。",
-      "key_relationships": ["林小舟", "毕方", "帝江"]
-    },
-    {
-      "name": "当康",
-      "location": "山海神话世界",
-      "emotional_state": "虚弱但充满希望，感激小舟的帮助",
-      "key_relationships": ["林小舟", "毕方", "帝江"]
-    },
-    {
-      "name": "耳鼠",
-      "location": "山海神话世界",
-      "emotional_state": "感激小舟的帮助，成为他们的向导",
-      "key_relationships": ["林小舟", "毕方", "帝江"]
-    },
-    {
-      "name": "九尾狐",
-      "location": "山海神话世界",
-      "emotional_state": "狡黠但愿意帮助小舟一行人",
-      "key_relationships": ["林小舟", "毕方", "帝江"]
-    },
-    {
-      "name": "化蛇",
-      "location": "山海神话世界",
-      "emotional_state": "暴躁但最终被说服，愿意回家",
-      "key_relationships": ["林小舟", "毕方", "帝江"]
-    },
-    {
-      "name": "大宇",
-      "location": "奶奶家的小院",
-      "emotional_state": "兴奋且好奇，对小舟的经历充满兴趣，眼中闪烁着坚定的光芒，决心变得勇敢，与小舟建立了深厚的友谊。面对敛妖会的威胁，他表现出坚定的决心。",
-      "key_relationships": ["林小舟"]
+      "name": "王队",
+      "location": "奶奶家门外",
+      "emotional_state": "警惕且怀疑",
+      "key_relationships": {
+        "林小舟": "开始盯上小舟家"
+      },
+      "physical_state": "正常"
     }
   ]
 }

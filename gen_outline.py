@@ -33,7 +33,7 @@ def call_writer(prompt, max_tokens=8000):
         ),
         "messages": [{"role": "user", "content": prompt}],
     }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=900)
+    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=1800)
     if resp.status_code != 200:
         print(f"HTTP Error {resp.status_code}: {resp.text}", file=sys.stderr)
     resp.raise_for_status()

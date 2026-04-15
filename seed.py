@@ -50,7 +50,7 @@ def call_writer(prompt, max_tokens=4000):
         f"{API_BASE_URL}/v1/messages",
         headers=headers,
         json=payload,
-        timeout=120,
+        timeout=1800,
     )
     resp.raise_for_status()
     return resp.json()["content"][0]["text"]

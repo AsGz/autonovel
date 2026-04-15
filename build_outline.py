@@ -37,7 +37,7 @@ def call_model(prompt, max_tokens=1500):
         ),
         "messages": [{"role": "user", "content": prompt}],
     }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=120)
+    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=1800)
     resp.raise_for_status()
     text = resp.json()["content"][0]["text"]
     # Extract JSON from response

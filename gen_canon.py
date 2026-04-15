@@ -33,7 +33,7 @@ def call_writer(prompt, max_tokens=8000):
         ),
         "messages": [{"role": "user", "content": prompt}],
     }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=900)
+    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=1800)
     resp.raise_for_status()
     return resp.json()["content"][0]["text"]
 
@@ -44,6 +44,8 @@ seed = (BASE_DIR / "seed.txt").read_text()
 prompt = f"""Extract EVERY hard fact from these planning documents into a structured canon database.
 A "hard fact" is anything a writer must not contradict: names, ages, dates, physical descriptions,
 rules of the magic system, geography, relationships, established events.
+
+CRITICAL INSTRUCTION: You MUST output the canon database entirely in Simplified Chinese (简体中文).
 
 SOURCE DOCUMENTS:
 
