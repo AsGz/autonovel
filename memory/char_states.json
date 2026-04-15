@@ -27,13 +27,19 @@
     {
       "name": "夫诸",
       "location": "山海神话世界",
-      "emotional_state": "虚弱但充满希望，感激小舟的帮助",
+      "emotional_state": "感激小舟的帮助，感到温暖和希望",
       "key_relationships": ["林小舟", "毕方", "帝江"]
     },
     {
       "name": "旋龟",
       "location": "公园",
       "emotional_state": "好奇且愿意帮助小舟一行人",
+      "key_relationships": ["林小舟", "毕方", "帝江"]
+    },
+    {
+      "name": "当康",
+      "location": "公园",
+      "emotional_state": "虚弱但充满希望，感激小舟的帮助",
       "key_relationships": ["林小舟", "毕方", "帝江"]
     }
   ]
