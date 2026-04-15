@@ -2,21 +2,21 @@
   "characters": [
     {
       "name": "林小舟",
-      "location": "高压水塔顶部（被无人机捕捉影像后）",
-      "emotional_state": "恐惧且迷茫，因身体失控和身份危机陷入恐慌",
+      "location": "家中洗手间",
+      "emotional_state": "极度恐惧且绝望，因身体异化和父亲的秘密陷入更深的危机感",
       "key_relationships": {
         "奶奶": "对奶奶的牺牲更加理解，但感到无助",
         "化蛇": "通过兽语建立短暂信任，但未能完全安抚",
-        "父亲": "对父亲公司与敛妖会关系的怀疑加深",
+        "父亲": "发现父亲与敛妖会深层合作，关系彻底破裂",
         "大宇": "依赖其支持，但开始隐藏自己的异常",
         "林佳佳": "感激她的协助，但内心逐渐疏离"
       },
-      "physical_state": "手臂和脖子覆盖青色鳞片，喉咙无法发出人类语言，仅能发出蛇鸣"
+      "physical_state": "手臂和肩膀覆盖青色鳞片，喉咙无法发出人类语言，仅能发出蛇鸣，手臂因砂纸摩擦出血"
     },
     {
       "name": "奶奶",
-      "location": "家中客厅/房间",
-      "emotional_state": "温柔但空洞",
+      "location": "未知（未出现）",
+      "emotional_state": "未知",
       "key_relationships": {
         "林小舟": "试图保护小舟，但因记忆丧失无法完全做到"
       },
@@ -24,12 +24,12 @@
     },
     {
       "name": "化蛇",
-      "location": "逃离高压水塔，消失在夜空中",
-      "emotional_state": "愤怒但犹豫，对小舟的兽语有所回应",
+      "location": "未知（未出现）",
+      "emotional_state": "未知",
       "key_relationships": {
         "林小舟": "短暂信任但最终因强光刺激而逃离"
       },
-      "physical_state": "正常，半人形半豺狼，带有巨大鸟翼"
+      "physical_state": "正常"
     },
     {
       "name": "王队",
@@ -42,17 +42,17 @@
     },
     {
       "name": "父亲（林海）",
-      "location": "未知（可能在公司或工地）",
-      "emotional_state": "未知",
+      "location": "家门口/家中",
+      "emotional_state": "疲惫且烦躁，对小舟的异常行为表现出不耐烦",
       "key_relationships": {
-        "林小舟": "关系降至冰点，但小舟对其公司与敛妖会关系的怀疑加深"
+        "林小舟": "关系降至冰点，秘密被小舟无意中听到，进一步疏远"
       },
       "physical_state": "正常"
     },
     {
       "name": "大宇",
-      "location": "高压水塔底部（躲避强光后）",
-      "emotional_state": "担忧但坚定",
+      "location": "未知（未出现）",
+      "emotional_state": "未知",
       "key_relationships": {
         "林小舟": "察觉到小舟的异常，但仍愿意支持"
       },
@@ -60,8 +60,8 @@
     },
     {
       "name": "林佳佳",
-      "location": "高压水塔底部（躲避强光后）",
-      "emotional_state": "急迫但冷静",
+      "location": "未知（未出现）",
+      "emotional_state": "未知",
       "key_relationships": {
         "林小舟": "对小舟的身体变化感到震惊，但仍愿意协助"
       },
