@@ -2,18 +2,16 @@
   "characters": [
     {
       "name": "林小舟",
-      "location": "老城区街道（刚从下水道返回）",
-      "emotional_state": "疲惫但内心坚定，对神兽的处境更加同情",
+      "location": "垃圾分类站附近（刚从当康的果园撤离）",
+      "emotional_state": "震惊但坚定，因奶奶记忆真相而悲痛，决心保护神兽和修复世界",
       "key_relationships": {
-        "奶奶": "意识到奶奶的牺牲，决心保护她",
-        "毕方": "更加坚定帮助毕方恢复和返回神话世界的决心",
-        "帝江": "计划利用其共振能力对抗敛妖会",
-        "父亲": "信任崩塌，怀疑父亲公司与敛妖会有关联",
-        "大宇": "开始信任并依赖其知识支持",
-        "林佳佳": "感激她的掩护与协助",
-        "驳": "初步建立合作关系",
-        "旋龟": "建立了信任关系，获得迷毂树枝",
-        "夫诸": "通过兽语建立情感共鸣，理解其痛苦"
+        "奶奶": "得知奶奶为保护自己牺牲记忆，情感更深",
+        "毕方": "继续帮助其恢复的决心更强烈",
+        "九尾狐": "初次接触，获得关键信息",
+        "当康": "通过兽语建立初步信任",
+        "父亲": "对父亲公司参与建木破坏感到愤怒和迷茫",
+        "大宇": "更加依赖其知识支持",
+        "林佳佳": "感激她的掩护与协助"
       },
       "physical_state": "手臂上再次浮现青色鳞片痕迹，身体因使用兽语而疲惫"
     },
@@ -37,7 +35,7 @@
     },
     {
       "name": "王队",
-      "location": "小区内",
+      "location": "垃圾分类站入口（追踪小舟等人）",
       "emotional_state": "警惕且怀疑",
       "key_relationships": {
         "林小舟": "开始盯上小舟家"
@@ -46,12 +44,12 @@
     },
     {
       "name": "帝江",
-      "location": "百妖街附近（通过共振显现）",
-      "emotional_state": "兴奋且神秘",
+      "location": "未知（未出现）",
+      "emotional_state": "未知",
       "key_relationships": {
         "林小舟": "提供关键线索并展示共振能力"
       },
-      "physical_state": "以黄色口袋状生物形态出现，闪烁红光"
+      "physical_state": "未知"
     },
     {
       "name": "父亲（林海）",
@@ -64,7 +62,7 @@
     },
     {
       "name": "大宇",
-      "location": "老城区街道（刚从下水道返回）",
+      "location": "垃圾分类站附近（刚从当康的果园撤离）",
       "emotional_state": "兴奋但略显疲惫",
       "key_relationships": {
         "林小舟": "主动提供帮助并分享知识"
@@ -73,7 +71,7 @@
     },
     {
       "name": "林佳佳",
-      "location": "老城区街道（刚从下水道返回）",
+      "location": "垃圾分类站附近（刚从当康的果园撤离）",
       "emotional_state": "急迫但坚定",
       "key_relationships": {
         "林小舟": "愿意协助并分担压力"
@@ -82,30 +80,48 @@
     },
     {
       "name": "驳",
-      "location": "百妖街入口",
-      "emotional_state": "冷静且尽责",
+      "location": "未知（未出现）",
+      "emotional_state": "未知",
       "key_relationships": {
         "林小舟": "作为向导并提供信息"
       },
-      "physical_state": "正常"
+      "physical_state": "未知"
     },
     {
       "name": "旋龟",
-      "location": "公园石桌",
-      "emotional_state": "谨慎但友善",
+      "location": "未知（未出现）",
+      "emotional_state": "未知",
       "key_relationships": {
         "林小舟": "测试后选择信任并提供迷毂树枝"
       },
-      "physical_state": "壳上有裂纹，但防御能力强大"
+      "physical_state": "未知"
     },
     {
       "name": "夫诸",
-      "location": "下水道深处（已离开）",
-      "emotional_state": "悲伤但平静",
+      "location": "未知（未出现）",
+      "emotional_state": "未知",
       "key_relationships": {
         "林小舟": "通过兽语建立情感共鸣"
       },
-      "physical_state": "受伤但恢复自由"
+      "physical_state": "未知"
+    },
+    {
+      "name": "当康",
+      "location": "垃圾分类站（隐入阴影中）",
+      "emotional_state": "平静但神秘",
+      "key_relationships": {
+        "林小舟": "通过兽语建立初步信任"
+      },
+      "physical_state": "正常，体型庞大，獠牙长，毛发泛金属光泽"
+    },
+    {
+      "name": "九尾狐",
+      "location": "垃圾分类站附近（短暂现身）",
+      "emotional_state": "柔和但戏谑",
+      "key_relationships": {
+        "林小舟": "揭示奶奶记忆真相的关键人物"
+      },
+      "physical_state": "优雅，尾巴如胶卷般发光"
     }
   ]
 }
