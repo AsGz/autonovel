@@ -92,7 +92,7 @@ def main():
     else:
         prev_tail = "(first chapter -- no previous)"
     
-    prompt = f"""Write Chapter {chapter_num} of "The Second Son of the House of Bells."
+    prompt = f"""Write Chapter {chapter_num} of "《听懂神兽语言的那个夏天》."
 
 VOICE DEFINITION (follow this exactly):
 {voice}
@@ -129,7 +129,7 @@ WRITING INSTRUCTIONS:
 3. Hit ALL numbered beats from the outline in order.
 4. Plant ALL foreshadowing elements listed under "Plants."
 5. Show sensory detail: what the POV character hears, smells, feels physically.
-6. The under-note causes specific physical pain (needle behind left eye, not vague discomfort).
+6. Magic has a specific cost: when the protagonist uses beast language, show the physical and behavioral toll (e.g., losing human speech, gaining animalistic urges) rather than vague discomfort.
 7. Dialogue follows the speech patterns defined in characters.md.
 8. No banned words from voice.md Part 1 guardrails.
 9. No AI fiction tells: no "a sense of," no "couldn't help but feel," no "eyes widened."
@@ -166,7 +166,7 @@ PATTERNS TO AVOID (these have been flagged in previous chapters):
     summary (narrator compressing time).
 24. DIALOGUE should sound like speech, not prose. Characters should
     occasionally stumble, interrupt, trail off, or say something
-    slightly wrong. A 14-year-old does not speak in polished epigrams.
+    slightly wrong. A 10-year-old does not speak in polished epigrams.
 
 Write the chapter now. Full text, beginning to end.
 """

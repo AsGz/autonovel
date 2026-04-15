@@ -38,7 +38,7 @@ def call_writer(prompt, max_tokens=8000):
 part1 = open('/tmp/outline_output.md').read()
 mystery = (BASE_DIR / "MYSTERY.md").read_text()
 
-prompt = f"""Here are the first 17 chapters of a 24-chapter outline for "The Second Son of the House of Bells."
+prompt = f"""Here are the first 17 chapters of a 24-chapter outline for "《听懂神兽语言的那个夏天》."
 The outline was cut off mid-chapter-17. Continue from where it left off, then complete chapters 18-24,
 then write the Foreshadowing Ledger.
 
