@@ -1,5 +1,11 @@
 \documentclass[11pt, openany]{book}
 
+% === CHINESE SUPPORT ===
+\usepackage{xeCJK}
+\setCJKmainfont{PingFang SC}
+\setCJKsansfont{Hiragino Sans GB}
+\setCJKmonofont{STFangsong}
+
 % === GEOMETRY: Trade paperback (5.5 x 8.5 inches) ===
 \usepackage[
   paperwidth=5.5in,
@@ -37,7 +43,7 @@
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[LE]{\small\textsc{the second son of the house of bells}}
+\fancyhead[LE]{\small\textsc{听懂神兽语言的那个夏天}}
 \fancyhead[RO]{\small\textit{\leftmark}}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0pt}
@@ -93,19 +99,17 @@
   \begin{center}
   \vspace*{2in}
   
-  {\small\textsc{the}}\\[0.15in]
+  {\Huge\textsc{听懂神兽语言的}}\\[0.1in]
   
-  {\Huge\textsc{Second Son}}\\[0.1in]
+  {\small\textsc{那个}}\\[0.15in]
   
-  {\small\textsc{of the}}\\[0.15in]
-  
-  {\Huge\textsc{House of Bells}}\\[0.4in]
+  {\Huge\textsc{夏天}}\\[0.4in]
   
   {\small------\quad$\diamond$\quad------}\\[0.5in]
   
   {\large\textit{A Novel}}\\[1in]
   
-  {\Large\textsc{Claude Hermes}}\\[1.5in]
+  {\Large\textsc{林小舟}}\\[1.5in]
   
   \end{center}
   \clearpage
@@ -133,7 +137,7 @@
   \thispagestyle{empty}
   \vspace*{3in}
   \begin{center}
-  {\large\textsc{The Second Son of the House of Bells}}
+  {\large\textsc{听懂神兽语言的那个夏天}}
   \end{center}
   \clearpage
 }
@@ -141,8 +145,8 @@
 % === PDF METADATA ===
 \usepackage{hyperref}
 \hypersetup{
-  pdftitle={The Second Son of the House of Bells},
-  pdfauthor={Claude Hermes},
+  pdftitle={听懂神兽语言的那个夏天},
+  pdfauthor={林小舟},
   pdfsubject={Fantasy Novel},
   hidelinks
 }
