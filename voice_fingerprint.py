@@ -194,7 +194,7 @@ def main():
     # Save full results
     out_path = BASE_DIR / "edit_logs" / "voice_fingerprint.json"
     with open(out_path, "w") as f:
-        json.dump({"chapters": results, "outliers": outliers}, f, indent=2)
+        json.dump({"chapters": results, "outliers": outliers}, f, indent=2, ensure_ascii=False)
     print(f"\nSaved to {out_path}")
 
 if __name__ == "__main__":

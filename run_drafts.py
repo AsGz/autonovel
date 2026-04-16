@@ -80,7 +80,7 @@ for ch in chapters:
     state["current_focus"] = f"ch_{ch:02d}"
     state["chapters_drafted"] = ch
     with open("state.json", "w") as f:
-        json.dump(state, f, indent=2)
+        json.dump(state, f, indent=2, ensure_ascii=False)
 
 print(f"\n\n{'='*60}")
 print("BATCH DRAFTING COMPLETE")

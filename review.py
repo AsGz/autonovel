@@ -33,6 +33,8 @@ LOGS_DIR = BASE_DIR / "edit_logs"
 
 REVIEW_PROMPT = """Read the below novel, "{title}". Review it first as a literary critic (like a newspaper book review) and then as a professor of fiction. In the later review, give specific, actionable suggestions for any defects you find. Be fair but honest. You don't *have* to find defects.
 
+CRITICAL INSTRUCTION: You MUST output your review entirely in Simplified Chinese (简体中文).
+
 {manuscript}"""
 
 

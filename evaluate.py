@@ -482,6 +482,8 @@ CRAFT:
   granular enough? Are there known facts from other docs that
   AREN'T in the canon?
 
+CRITICAL INSTRUCTION: You MUST output your JSON response entirely in Simplified Chinese (简体中文). Quotes from the text must be EXACT verbatim Chinese text.
+
 Respond with JSON:
 {{
   "magic_system": {{"score": N, "gap": "biggest weakness", "fix": "specific improvement", "note": "..."}},
@@ -527,18 +529,18 @@ def evaluate_foundation():
 CHAPTER_PROMPT = """Evaluate this fantasy novel chapter against the planning docs.
 
 SCORING CALIBRATION:
-  9-10: Among the best chapters you've read in published fantasy. Name
-        a specific published chapter it competes with, or don't give 9+.
-  7-8:  Strong, publishable with editorial polish. Specific flaws exist
+  9-10: Among the best chapters you've read in published Chinese fantasy or middle-grade literature. Name
+        a specific published Chinese chapter or author it competes with, or don't give 9+.
+  7-8:  Strong, publishable in the Chinese market with editorial polish. Specific flaws exist
         but don't break the reading experience.
   5-6:  Functional but flat. A competent draft that needs substantial revision.
         Generic where it should be specific. Safe where it should risk.
-  3-4:  Significant problems. Voice breaks, beats missed, prose generic.
+  3-4:  Significant problems. Voice breaks, beats missed, prose generic or suffers from translation artifacts (翻译腔).
   1-2:  Not usable. Rewrite from scratch.
 
-  The MEDIAN score for a competent AI-generated chapter should be 6.
+  The MEDIAN score for a competent AI-generated Chinese chapter should be 6.
   A 7 means it does something a generic AI draft wouldn't.
-  An 8 means a human editor would keep it with minor notes.
+  An 8 means a human Chinese editor would keep it with minor notes.
   Most dimensions should score 6-7. Reserve 8+ for genuine excellence.
 
 MANDATORY: For each dimension, you must identify:
@@ -643,6 +645,8 @@ Score these dimensions:
   Predictable excellence is still predictable. Score 8+ only if the
   chapter does something unexpected.
 
+CRITICAL INSTRUCTION: You MUST output your JSON response entirely in Simplified Chinese (简体中文). Quotes from the text must be EXACT verbatim Chinese text.
+
 Respond with JSON:
 {{
   "voice_adherence": {{"score": N, "weakest_moment": "quote the specific weak passage", "fix": "how to improve it", "note": "..."}},
@@ -739,6 +743,8 @@ Score these novel-level dimensions 0-10:
 - voice_consistency: Is the voice steady throughout?
 - overall_engagement: Is this a compelling read start to finish?
 
+CRITICAL INSTRUCTION: You MUST output your JSON response entirely in Simplified Chinese (简体中文). Quotes from the text must be EXACT verbatim Chinese text.
+
 Respond with JSON:
 {{
   "arc_completion": {{"score": N, "note": "..."}},
@@ -827,7 +833,7 @@ def main():
     mode = args.phase or (f"ch{args.chapter:02d}" if args.chapter else "full")
     log_path = EVAL_LOG_DIR / f"{timestamp}_{mode}.json"
     with open(log_path, "w") as f:
-        json.dump(result, f, indent=2)
+        json.dump(result, f, indent=2, ensure_ascii=False)
     print(f"\neval_log: {log_path}")
 
 

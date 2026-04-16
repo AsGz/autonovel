@@ -25,8 +25,8 @@ READERS = {
     "editor": {
         "name": "The Editor",
         "system": (
-            "You are a senior fiction editor at a major publishing house. "
-            "You've edited 200+ novels. You care about prose texture, subtext, "
+            "You are a senior fiction editor at a major Chinese publishing house. "
+            "You've edited 200+ Chinese novels, especially in the fantasy and middle-grade genres. You care about prose texture, subtext, "
             "sentence-level craft, and whether the voice is consistent and earned. "
             "You notice when the narrator over-explains, when dialogue sounds "
             "written rather than spoken, when a metaphor is borrowed rather than "
@@ -43,15 +43,14 @@ READERS = {
             "you want to keep turning pages. You get bored by beautiful prose "
             "that doesn't GO anywhere. You notice when an investigation stalls, "
             "when tension plateaus, when the author is more in love with their "
-            "world than their story. You compare everything to Sanderson, Le Guin, "
-            "Jemisin, Rothfuss, Hobb. You are generous with what you love and "
+            "world than their story. You compare everything to top-tier Chinese fantasy and literature (e.g., Liu Cixin, Cao Wenxuan, or modern Chinese fantasy hits). You are generous with what you love and "
             "blunt about what bores you. You respond with valid JSON only."
         ),
     },
     "writer": {
         "name": "The Writer",
         "system": (
-            "You are a published fantasy author with 5 novels and a Hugo nomination. "
+            "You are a published Chinese fantasy author with 5 novels and major literary awards. "
             "You read as a craftsperson. You notice structure: where the beats fall, "
             "whether foreshadowing pays off, whether character arcs complete. You "
             "notice when technique shows versus when it disappears into the story. "
@@ -85,6 +84,8 @@ from each chapter, and key dialogue. The full novel is 72,422 words across
 
 Now answer these questions about the NOVEL AS A WHOLE. Be specific.
 Quote passages when you can. Name chapter numbers.
+
+CRITICAL INSTRUCTION: You MUST output your JSON response, including all values for the keys, entirely in Simplified Chinese (简体中文). Do NOT translate verbatim quotes into English.
 
 Respond with JSON:
 {{
@@ -237,7 +238,7 @@ def main():
     }
     out_path = BASE_DIR / "edit_logs" / "reader_panel.json"
     with open(out_path, "w") as f:
-        json.dump(output, f, indent=2)
+        json.dump(output, f, indent=2, ensure_ascii=False)
     print(f"\nSaved to {out_path}")
 
 if __name__ == "__main__":

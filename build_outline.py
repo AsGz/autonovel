@@ -78,6 +78,8 @@ Return JSON with these fields:
 - "emotional_arc": one sentence describing the emotional movement (string)
 - "chapter_question": the question left open at chapter's end (string)
 
+CRITICAL INSTRUCTION: You MUST output your JSON response entirely in Simplified Chinese (简体中文).
+
 JSON only, no other text."""
 
         data = call_model(prompt)

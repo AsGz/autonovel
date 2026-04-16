@@ -41,8 +41,8 @@ def extract_key_passages(text):
     opening = ' '.join(words[:150])
     closing = ' '.join(words[-150:])
     
-    # Extract dialogue lines
-    dialogue = re.findall(r'["""]([^"""]{20,})["""]', text)
+    # Extract dialogue lines (matching Chinese and English quotes)
+    dialogue = re.findall(r'["“”「」]([^"“”「」]{20,})["“”「」]', text)
     # Pick up to 3 longest dialogue lines
     dialogue.sort(key=len, reverse=True)
     top_dialogue = dialogue[:3]
@@ -65,7 +65,7 @@ def main():
         
         # Get a 100-word summary from the model
         summary = call_writer(
-            f"Summarize this chapter in exactly 3 sentences. What happens, what changes, what question is left open.\n\nCHAPTER {ch}:\n{text}",
+            f"Summarize this chapter in exactly 3 sentences. What happens, what changes, what question is left open.\nCRITICAL INSTRUCTION: You MUST output the summary entirely in Simplified Chinese (简体中文).\n\nCHAPTER {ch}:\n{text}",
             max_tokens=200
         )
         

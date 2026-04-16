@@ -210,7 +210,7 @@ def main():
         }
         out_path = BASE_DIR / "edit_logs" / "tournament_results.json"
         with open(out_path, "w") as f:
-            json.dump(results, f, indent=2)
+            json.dump(results, f, indent=2, ensure_ascii=False)
         print(f"\nSaved to {out_path}")
 
 if __name__ == "__main__":

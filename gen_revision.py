@@ -93,6 +93,8 @@ ANTI-PATTERN RULES:
 - 70%+ in-scene (dialogue and action, not summary)
 - Dialogue should sound like speech, not prose
 
+CRITICAL INSTRUCTION: You MUST write the FULL revised chapter entirely in Simplified Chinese (简体中文).
+
 Write the FULL revised chapter now."""
 
     print(f"Rewriting Chapter {ch_num}...", file=sys.stderr)

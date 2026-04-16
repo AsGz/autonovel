@@ -20,7 +20,7 @@ CHAPTERS_DIR = BASE / "chapters"
 EDIT_LOGS_DIR = BASE / "edit_logs"
 
 VALID_TYPES = {"OVER-EXPLAIN", "REDUNDANT", "FAT", "TELL", "STRUCTURAL", "GENERIC"}
-MIN_QUOTE_LEN = 25
+MIN_QUOTE_LEN = 8
 
 
 def load_cuts(chapter_num: int) -> dict | None:
@@ -53,25 +53,27 @@ def find_and_remove(text: str, quote: str) -> tuple[str, bool, str]:
     if count > 1:
         return text, False, f"ambiguous ({count} matches)"
 
-    # Normalised whitespace match: collapse runs of whitespace in both the
-    # text and the quote to single spaces, search, then map back to the
-    # original span.
-    ws = re.compile(r"\s+")
-    norm_quote = ws.sub(" ", quote).strip()
+    # Normalised fuzzy match: ignore all punctuation and whitespace
+    # This is especially useful for Chinese text where spacing/punctuation might slightly differ.
+    norm_quote = re.sub(r'\W+', '', quote)
     if len(norm_quote) < MIN_QUOTE_LEN:
-        return text, False, "quote too short after normalisation"
+        return text, False, f"quote too short ({len(norm_quote)} chars)"
 
-    # Build a regex that matches the quote with flexible whitespace
-    # Escape each token and join with \s+
-    tokens = norm_quote.split(" ")
-    pattern = r"\s+".join(re.escape(t) for t in tokens)
-    matches = list(re.finditer(pattern, text))
+    # Build a regex that matches the characters with flexible punctuation/whitespace in between
+    tokens = list(norm_quote)
+    pattern = r'\W*'.join(re.escape(t) for t in tokens)
+    
+    try:
+        matches = list(re.finditer(pattern, text))
+    except re.error:
+        return text, False, "regex compilation failed"
+        
     if len(matches) == 1:
         m = matches[0]
         text = text[:m.start()] + text[m.end():]
         return text, True, ""
     if len(matches) > 1:
-        return text, False, f"ambiguous after ws-norm ({len(matches)} matches)"
+        return text, False, f"ambiguous after fuzzy match ({len(matches)} matches)"
 
     return text, False, "not found"
 

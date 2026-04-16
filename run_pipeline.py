@@ -78,7 +78,7 @@ def default_state() -> dict:
 def save_state(state: dict):
     """Write state to state.json."""
     with open(STATE_FILE, "w") as f:
-        json.dump(state, f, indent=2)
+        json.dump(state, f, indent=2, ensure_ascii=False)
 
 
 # ---------------------------------------------------------------------------
@@ -516,6 +516,9 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
             step("apply_cuts.py not found, skipping mechanical cuts")
 
         # -- Step 3: Reader panel --
+        step("Building arc summary for reader panel...")
+        uv_run("build_arc_summary.py", timeout=1800)
+        
         step("Running reader panel evaluation...")
         uv_run("reader_panel.py", timeout=1800)
 

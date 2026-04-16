@@ -90,6 +90,9 @@ def parse_json(text):
 EDIT_PROMPT = """You are editing a fantasy novel chapter. Your job: identify exactly
 what to cut or rewrite to make this chapter tighter, sharper, more alive.
 
+CRITICAL INSTRUCTION: You MUST output your response entirely in Simplified Chinese (简体中文).
+CRITICAL INSTRUCTION 2: The `quote`, `tightest_passage`, and `loosest_passage` MUST be EXACT, VERBATIM quotes from the original Chinese text. DO NOT translate them into English.
+
 THE CHAPTER ({word_count} words):
 {chapter_text}
 
@@ -115,7 +118,7 @@ Respond with JSON:
 {{
   "cuts": [
     {{
-      "quote": "exact text from the chapter (10+ words)",
+      "quote": "exact verbatim Chinese text from the chapter (10+ words)",
       "type": "FAT|REDUNDANT|OVER-EXPLAIN|GENERIC|TELL|STRUCTURAL",
       "reason": "why this should go",
       "action": "CUT or REWRITE",
@@ -142,7 +145,7 @@ def edit_chapter(ch_num):
     # Save log
     log_path = EDIT_LOG_DIR / f"ch{ch_num:02d}_cuts.json"
     with open(log_path, "w") as f:
-        json.dump(result, f, indent=2)
+        json.dump(result, f, indent=2, ensure_ascii=False)
     
     return result, word_count
 
