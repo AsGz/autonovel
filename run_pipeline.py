@@ -741,6 +741,12 @@ def run_export(state: dict) -> dict:
         step("Building arc summary...")
         uv_run("build_arc_summary.py", timeout=1800)
 
+    # 2.5 Clean chapters before building manuscript
+    clean_script = BASE_DIR / "clean_chapters.py"
+    if clean_script.exists():
+        step("Cleaning chapter formatting tags...")
+        uv_run("clean_chapters.py", timeout=120)
+
     # 3. Concatenate chapters into manuscript.md
     step("Building manuscript.md...")
     manuscript = BASE_DIR / "manuscript.md"

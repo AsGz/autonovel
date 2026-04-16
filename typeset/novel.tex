@@ -2,9 +2,14 @@
 
 % === CHINESE SUPPORT ===
 \usepackage{xeCJK}
-\setCJKmainfont{PingFang SC}
-\setCJKsansfont{Hiragino Sans GB}
-\setCJKmonofont{STFangsong}
+\setCJKmainfont{FandolSong-Regular.otf}[
+  BoldFont=FandolSong-Bold.otf,
+  ItalicFont=FandolKai-Regular.otf
+]
+\setCJKsansfont{FandolHei-Regular.otf}[
+  BoldFont=FandolHei-Bold.otf
+]
+\setCJKmonofont{FandolFang-Regular.otf}
 
 % === GEOMETRY: Trade paperback (5.5 x 8.5 inches) ===
 \usepackage[
@@ -19,10 +24,11 @@
 
 % === FONTS ===
 \usepackage{fontspec}
-\setmainfont{EB Garamond}[
-  Ligatures=TeX,
-  Numbers=OldStyle
-]
+% \setmainfont{EB Garamond}[
+%   Ligatures=TeX,
+%   Numbers=OldStyle
+% ]
+% Using default Latin Modern for English text to prevent segmentation fault on macOS.
 
 % === TYPOGRAPHY ===
 \usepackage{microtype}
@@ -109,7 +115,7 @@
   
   {\large\textit{A Novel}}\\[1in]
   
-  {\Large\textsc{林小舟}}\\[1.5in]
+  {\Large\textsc{懒爸爸}}\\[1.5in]
   
   \end{center}
   \clearpage
@@ -123,9 +129,9 @@
   \begin{minipage}{3in}
   \begin{center}
   \itshape
-  You're not listening to the bell.\\
-  You're listening for what the bell\\
-  is trying to tell you it is.\\[12pt]
+  《山海经·西山经》：\\
+  有鸟焉，其状如鹤，一足，赤文青质而白喙，\\
+  名曰毕方，其鸣自叫也。\\[12pt]
   \end{center}
   \end{minipage}
   \end{center}
@@ -146,8 +152,8 @@
 \usepackage{hyperref}
 \hypersetup{
   pdftitle={听懂神兽语言的那个夏天},
-  pdfauthor={林小舟},
-  pdfsubject={Fantasy Novel},
+  pdfauthor={懒爸爸},
+  pdfsubject={奇幻故事},
   hidelinks
 }
 
@@ -182,12 +188,12 @@
 \begin{center}
 
 {\small This is a work of fiction}\\[4pt]
-{\small created by Hermes Agent.}\\[18pt]
+{\small created by 懒爸爸.}\\[18pt]
 
-{\small For full reproduction code and alternate formats}\\[2pt]
-{\small (ePub, audiobook) please visit:}\\[8pt]
+%{\small For full reproduction code and alternate formats}\\[2pt]
+%{\small (ePub, audiobook) please visit:}\\[8pt]
 
-{\small\texttt{https://nousresearch.com/bells}}\\[16pt]
+%{\small\texttt{https://nousresearch.com/bells}}\\[16pt]
 
 \IfFileExists{../art/qr_bells.png}{%
   \includegraphics[width=1in]{../art/qr_bells.png}
