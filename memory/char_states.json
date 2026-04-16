@@ -2,15 +2,15 @@
   "characters": [
     {
       "name": "林小舟",
-      "location": "父亲公司工地",
-      "emotional_state": "疲惫但平静，内心充满成就感和释然",
+      "location": "学校教室",
+      "emotional_state": "释然且轻松，完全接受自己和世界的平衡",
       "key_relationships": {
         "奶奶": "通过古谣获得力量，成功唤醒建木",
-        "父亲": "关系开始修复，父亲表现出悔恨并试图接近",
+        "父亲": "关系显著修复，感受到父亲的悔恨与爱",
         "大宇": "信任进一步加深，感激其支持",
         "林佳佳": "信任加深，认可她的协助"
       },
-      "physical_state": "喉咙剧痛，嘴唇肿胀，手臂鳞片闪烁，身体极度疲惫但无致命伤"
+      "physical_state": "喉咙仍有不适，手臂鳞片持续闪烁，身体逐渐恢复"
     },
     {
       "name": "奶奶",
@@ -23,8 +23,8 @@
     },
     {
       "name": "驳",
-      "location": "父亲公司工地附近",
-      "emotional_state": "恢复信心，全力协助团队",
+      "location": "百妖街（已离开）",
+      "emotional_state": "恢复信心，全力协助团队后回归神兽世界",
       "key_relationships": {
         "林小舟": "信任进一步加深，愿意跟随小舟行动"
       },
@@ -32,8 +32,8 @@
     },
     {
       "name": "王队",
-      "location": "未知（未出现）",
-      "emotional_state": "未知",
+      "location": "父亲公司工地",
+      "emotional_state": "茫然，对事件全貌感到困惑",
       "key_relationships": {
         "林小舟": "暂时无直接互动"
       },
@@ -44,13 +44,13 @@
       "location": "父亲公司工地",
       "emotional_state": "悔恨与焦急，试图弥补对儿子的伤害",
       "key_relationships": {
-        "林小舟": "关系开始修复，展现出强烈的保护欲"
+        "林小舟": "关系显著修复，展现出强烈的保护欲"
       },
       "physical_state": "正常，但因情绪波动显得苍白且紧张"
     },
     {
       "name": "大宇",
-      "location": "父亲公司工地附近",
+      "location": "学校教室",
       "emotional_state": "坚定，展现出团队协作能力",
       "key_relationships": {
         "林小舟": "合作更加默契，信任进一步加深"
@@ -59,7 +59,7 @@
     },
     {
       "name": "林佳佳",
-      "location": "父亲公司工地附近",
+      "location": "学校教室",
       "emotional_state": "坚定，展现出勇敢的一面",
       "key_relationships": {
         "林小舟": "信任加深，认可他的领导"
