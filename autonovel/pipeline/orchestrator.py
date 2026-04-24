@@ -146,7 +146,7 @@ Examples:
   python run_pipeline.py --phase export      # run only export
   python run_pipeline.py --max-cycles 4      # limit revision to 4 cycles
   python run_pipeline.py --check             # validate local prerequisites
-  python run_pipeline.py --from-scratch --foundation-start-step 5
+  python run_pipeline.py --from-scratch --foundation-start-step 1
   python run_pipeline.py --phase drafting --start-chapter 8 --end-chapter 12
 """,
     )
@@ -166,7 +166,7 @@ Examples:
         type=int,
         choices=sorted([1, 2, 3, 4, 5, 6]),
         default=1,
-        help="Resume foundation from step: 1=world, 2=characters, 3=outline, 4=canon, 5=voice, 6=evaluate. Runs one pass when >1.",
+        help="Resume foundation from step: 1=voice, 2=world, 3=characters, 4=outline, 5=canon, 6=evaluate. Runs one pass when >1.",
     )
     parser.add_argument("--start-chapter", type=int, default=None, help="Draft/retry from this chapter number")
     parser.add_argument("--end-chapter", type=int, default=None, help="Draft/retry through this chapter number")

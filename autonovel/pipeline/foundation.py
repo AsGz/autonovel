@@ -18,11 +18,11 @@ from .common import (
 from .constants import FOUNDATION_THRESHOLD, MAX_FOUNDATION_ITERS
 
 FOUNDATION_STEPS = {
-    1: "world",
-    2: "characters",
-    3: "outline",
-    4: "canon",
-    5: "voice",
+    1: "voice",
+    2: "world",
+    3: "characters",
+    4: "outline",
+    5: "canon",
     6: "evaluate",
 }
 
@@ -48,6 +48,13 @@ def run_foundation(
         active_start_step = start_step if idx == iteration + 1 else 1
 
         if active_start_step <= 1:
+            step("Generating voice identity...")
+            voice_res = uv_run("gen_voice.py", timeout=1800)
+            require_success(voice_res, "foundation:voice")
+        else:
+            step("Skipping voice identity generation")
+
+        if active_start_step <= 2:
             step("Generating world bible...")
             world_res = uv_run("gen_world.py", timeout=1800)
             require_success(world_res, "foundation:world")
@@ -56,7 +63,7 @@ def run_foundation(
         else:
             step("Skipping world bible generation")
 
-        if active_start_step <= 2:
+        if active_start_step <= 3:
             step("Generating characters...")
             char_res = uv_run("gen_characters.py", timeout=1800)
             require_success(char_res, "foundation:characters")
@@ -65,7 +72,7 @@ def run_foundation(
         else:
             step("Skipping characters generation")
 
-        if active_start_step <= 3:
+        if active_start_step <= 4:
             step("Generating outline...")
             outline_res = uv_run("gen_outline.py --clear-chunks", timeout=1800)
             require_success(outline_res, "foundation:outline")
@@ -74,7 +81,7 @@ def run_foundation(
         else:
             step("Skipping outline generation")
 
-        if active_start_step <= 4:
+        if active_start_step <= 5:
             step("Generating canon...")
             canon_res = uv_run("gen_canon.py", timeout=1800)
             require_success(canon_res, "foundation:canon")
@@ -82,13 +89,6 @@ def run_foundation(
             SETTINGS.canon_path.write_text(canon_res.stdout)
         else:
             step("Skipping canon generation")
-
-        if active_start_step <= 5:
-            step("Running voice fingerprint...")
-            voice_res = uv_run("voice_fingerprint.py", timeout=1800)
-            require_success(voice_res, "foundation:voice")
-        else:
-            step("Skipping voice fingerprint")
 
         step("Evaluating foundation...")
         eval_result = uv_run("evaluate.py --phase=foundation", timeout=1800)

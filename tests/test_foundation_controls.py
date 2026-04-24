@@ -26,7 +26,7 @@ class FoundationControlTests(unittest.TestCase):
             with redirect_stdout(StringIO()), self.assertRaises(RuntimeError):
                 foundation.run_foundation({}, start_step=5, single_pass=True)
 
-        self.assertEqual(calls, ["voice_fingerprint.py"])
+        self.assertEqual(calls, ["gen_canon.py"])
 
 
 if __name__ == "__main__":
