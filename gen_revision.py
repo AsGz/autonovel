@@ -1,106 +1,58 @@
 #!/usr/bin/env python3
-"""
-Revision chapter generator. Rewrites a chapter from a specific revision brief.
-Usage: python gen_revision.py <chapter_num> <brief_file>
-"""
-import os
+"""Revision chapter generator. Rewrites a chapter from a specific revision brief."""
 import sys
 from pathlib import Path
-from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).parent
-load_dotenv(BASE_DIR / ".env")
+from autonovel.config import get_settings
+from autonovel.llm import AnthropicClient
+from autonovel.prompts import REVISION_SYSTEM_PROMPT, build_revision_prompt
 
-WRITER_MODEL = os.environ.get("AUTONOVEL_WRITER_MODEL", "claude-sonnet-4-6")
-API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-API_BASE = os.environ.get("AUTONOVEL_API_BASE_URL", "https://api.anthropic.com")
-
-def call_writer(prompt, max_tokens=8000):
-    import httpx
-    headers = {
-        "x-api-key": API_KEY,
-        "anthropic-version": "2023-06-01",
-        "anthropic-beta": "context-1m-2025-08-07",
-        "content-type": "application/json",
-    }
-    payload = {
-        "model": WRITER_MODEL,
-        "max_tokens": max_tokens,
-        "temperature": 0.8,
-        "system": (
-            "You are rewriting a fantasy novel chapter based on a specific revision brief. "
-            "You follow the brief exactly. You preserve the voice, world, and characters "
-            "from the existing draft while making the structural changes specified. "
-            "You write the FULL chapter. Do not truncate or summarize."
-        ),
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=1800)
-    resp.raise_for_status()
-    return resp.json()["content"][0]["text"]
+SETTINGS = get_settings()
+BASE_DIR = SETTINGS.base_dir
+CHAPTERS_DIR = SETTINGS.chapters_dir
+CLIENT = AnthropicClient()
 
 def main():
     ch_num = int(sys.argv[1])
     brief_file = sys.argv[2]
     
-    voice = (BASE_DIR / "voice.md").read_text()
-    characters = (BASE_DIR / "characters.md").read_text()
-    world = (BASE_DIR / "world.md").read_text()
+    voice = SETTINGS.voice_path.read_text()
+    characters = SETTINGS.characters_path.read_text()
+    world = SETTINGS.world_path.read_text()
     brief = Path(brief_file).read_text()
     
     # Load adjacent chapters for continuity
-    prev_path = BASE_DIR / "chapters" / f"ch_{ch_num - 1:02d}.md"
-    next_path = BASE_DIR / "chapters" / f"ch_{ch_num + 1:02d}.md"
+    prev_path = CHAPTERS_DIR / f"ch_{ch_num - 1:02d}.md"
+    next_path = CHAPTERS_DIR / f"ch_{ch_num + 1:02d}.md"
     prev_tail = prev_path.read_text()[-2000:] if prev_path.exists() else "(first chapter)"
     next_head = next_path.read_text()[:1500] if next_path.exists() else "(last chapter)"
     
     # Load old version if exists
-    old_path = BASE_DIR / "chapters" / f"ch_{ch_num:02d}.md"
+    old_path = CHAPTERS_DIR / f"ch_{ch_num:02d}.md"
     old_text = old_path.read_text() if old_path.exists() else "(no existing draft)"
     
-    prompt = f"""Rewrite Chapter {ch_num} of the novel.
-
-REVISION BRIEF (follow this exactly):
-{brief}
-
-VOICE DEFINITION:
-{voice}
-
-CHARACTER REGISTRY:
-{characters}
-
-WORLD BIBLE:
-{world}
-
-PREVIOUS CHAPTER ENDING (maintain continuity):
-{prev_tail}
-
-NEXT CHAPTER OPENING (end so this flows into it):
-{next_head}
-
-THE EXISTING DRAFT (use as raw material -- keep what works, cut what doesn't):
-{old_text}
-
-ANTI-PATTERN RULES:
-- NO triadic sensory lists (X. Y. Z.)
-- NO "He did not [verb]" more than once
-- NO "He thought about [X]" constructions
-- NO "the way [X] did [Y]" more than twice
-- NO "not X, but Y" formula in narration
-- NO over-explaining after showing
-- MAX 2 section breaks
-- At least one moment that genuinely surprises
-- 70%+ in-scene (dialogue and action, not summary)
-- Dialogue should sound like speech, not prose
-
-CRITICAL INSTRUCTION: You MUST write the FULL revised chapter entirely in Simplified Chinese (简体中文).
-
-Write the FULL revised chapter now."""
+    prompt = build_revision_prompt(
+        chapter_num=ch_num,
+        brief=brief,
+        voice=voice,
+        characters=characters,
+        world=world,
+        prev_tail=prev_tail,
+        next_head=next_head,
+        old_text=old_text,
+    )
 
     print(f"Rewriting Chapter {ch_num}...", file=sys.stderr)
-    result = call_writer(prompt)
+    result = CLIENT.complete(
+        model=SETTINGS.writer_model,
+        system=REVISION_SYSTEM_PROMPT,
+        prompt=prompt,
+        max_tokens=8000,
+        temperature=0.8,
+    )
     
-    out_path = BASE_DIR / "chapters" / f"ch_{ch_num:02d}.md"
+    CHAPTERS_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = CHAPTERS_DIR / f"ch_{ch_num:02d}.md"
     out_path.write_text(result)
     print(f"Saved to {out_path}", file=sys.stderr)
     print(f"Word count: {len(result.split())}", file=sys.stderr)

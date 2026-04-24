@@ -23,10 +23,11 @@ cp .env.example .env    # Add your API keys
 # Install dependencies
 uv sync
 
-# Generate a seed concept (or write your own in seed.txt)
+# Generate a seed concept (or write your own in project/seed.txt)
 uv run python seed.py
 
 # Run the full pipeline
+uv run python run_pipeline.py --check
 uv run python run_pipeline.py --from-scratch
 ```
 
@@ -55,7 +56,7 @@ Fix the top issues. Repeat until the reviewer runs out of major items.
 Rebuild docs, typeset in LaTeX, generate art, produce audiobook scripts,
 build ePub, create landing page.
 
-See [PIPELINE.md](PIPELINE.md) for the full technical specification.
+See [PIPELINE.md](docs/PIPELINE.md) for the full technical specification.
 
 ---
 
@@ -67,8 +68,7 @@ See [PIPELINE.md](PIPELINE.md) for the full technical specification.
 | `seed.py` | Generate seed concepts |
 | `gen_world.py` | Seed → world bible |
 | `gen_characters.py` | Seed + world → character registry |
-| `gen_outline.py` | Outline with beats and foreshadowing |
-| `gen_outline_part2.py` | Foreshadowing ledger |
+| `gen_outline.py` | Multi-pass chunked outline generation with beats and foreshadowing |
 | `gen_canon.py` | Cross-reference hard facts |
 | `voice_fingerprint.py` | Voice analysis and discovery |
 
@@ -76,7 +76,7 @@ See [PIPELINE.md](PIPELINE.md) for the full technical specification.
 | Tool | Purpose |
 |------|---------|
 | `draft_chapter.py` | Write a single chapter with anti-pattern rules |
-| `run_drafts.py` | Batch sequential chapter drafter |
+| `run_pipeline.py --phase drafting` | Canonical sequential chapter drafter |
 
 ### Evaluation
 | Tool | Purpose |
@@ -114,41 +114,50 @@ See [PIPELINE.md](PIPELINE.md) for the full technical specification.
 | `run_pipeline.py` | Full pipeline orchestrator (seed → finished novel) |
 | `build_arc_summary.py` | Regenerate arc summary from chapters |
 | `build_outline.py` | Regenerate outline from chapters |
+| `continuity_check.py` | Check structured memory consistency |
+| `outline_check.py` | Check outline chapter continuity |
 
 ---
 
 ## File Structure
 
 ```
-FRAMEWORK (reusable, on master):
-  program.md             — Agent instructions per phase
-  CRAFT.md               — Craft education (plot, character, world, prose)
-  ANTI-SLOP.md           — Word-level AI tell detection
-  ANTI-PATTERNS.md       — Structural AI pattern detection
-  PIPELINE.md            — Full automation specification
-  WORKFLOW.md            — Step-by-step human guide
+autonovel/               — shared Python package
+  config.py              — path and environment settings
+  llm.py                 — shared Anthropic client + prompt debug dump
+  memory.py              — structured story memory helpers
+  schema.py              — lightweight schema validation
+  evaluation/            — mechanical checks, judge calls, eval reporting
+  pipeline/              — phase runners used by run_pipeline.py
+  prompts/               — prompts grouped by pipeline phase
 
-TEMPLATES (filled per-novel on a branch):
-  voice.md               — Part 1: guardrails. Part 2: discovered per novel
-  world.md               — World bible template
-  characters.md          — Character registry template
-  outline.md             — Chapter outline template
-  canon.md               — Hard facts database
-  MYSTERY.md             — Central mystery (author-only)
-  state.json             — Pipeline state tracker
+docs/                    — framework docs and roadmap notes
 
-TYPESETTING:
-  typeset/novel.tex      — LaTeX template (EB Garamond, trade paperback)
-  typeset/build_tex.py   — Chapters → LaTeX with vector ornaments
-  typeset/epub_*          — ePub metadata, CSS, and front matter
+project/                 — per-novel working documents
+  seed.txt
+  voice.md
+  world.md
+  characters.md
+  outline.md
+  canon.md
+  state.json
+  results.tsv
 
-ART:
-  audiobook_voices.json  — Character → ElevenLabs voice mapping
-  landing/index.html     — Responsive landing page template
+outputs/
+  drafts/chapters/       — generated chapter prose
+  drafts/briefs/         — revision briefs
+  reports/eval_logs/     — evaluation outputs
+  reports/edit_logs/     — edit/panel/compare outputs
+  reports/memory/        — structured memory v2
+  reports/outline_chunks/ — persisted outline chunks
+  reports/debug_prompts/ — actual prompts sent to LLMs
+  reports/runs/          — per-run manifests with phases, models, paths
+  final/                 — manuscript and final text artifacts
+  media/                 — audiobook and art outputs
 
-CONFIG:
-  .env.example           — API keys (Anthropic, fal.ai, ElevenLabs)
-  pyproject.toml         — Python dependencies
+typeset/                 — LaTeX/ePub tooling
+.env.example             — API keys and runtime switches
+pyproject.toml           — Python dependencies
 ```
 
 ---
@@ -158,17 +167,44 @@ CONFIG:
 The novel is five co-evolving layers:
 
 ```
-  Layer 5:  voice.md          — HOW we write
-  Layer 4:  world.md          — WHAT exists
-  Layer 3:  characters.md     — WHO acts
-  Layer 2:  outline.md        — WHAT HAPPENS
-  Layer 1:  chapters/ch_NN.md — THE ACTUAL PROSE
-  Cross-cutting: canon.md     — WHAT IS TRUE
+  Layer 5:  project/voice.md                 — HOW we write
+  Layer 4:  project/world.md                 — WHAT exists
+  Layer 3:  project/characters.md            — WHO acts
+  Layer 2:  project/outline.md               — WHAT HAPPENS
+  Layer 1:  outputs/drafts/chapters/ch_NN.md — THE ACTUAL PROSE
+  Cross-cutting: project/canon.md            — WHAT IS TRUE
+  Dynamic: outputs/reports/memory/           — WHAT HAS CHANGED
 ```
 
 Changes propagate both down (lore change → outline change → chapter
 revision) and up (writing reveals a gap → update lore → check
 downstream). The pipeline tracks propagation debts in `state.json`.
+
+### Debugging And Checks
+
+```bash
+uv run python run_pipeline.py --check
+uv run python run_pipeline.py --dry-run --phase drafting
+uv run python outline_check.py --expected-total 24
+uv run python outline_check.py --chunks --expected-total 24
+uv run python continuity_check.py
+uv run python -m unittest discover -s tests -p 'test_*.py'
+```
+
+LLM prompts are written to `outputs/reports/debug_prompts/` by default.
+Set `AUTONOVEL_DEBUG_PROMPTS=0` to disable prompt dumps.
+
+Every `run_pipeline.py` execution also writes a run manifest to
+`outputs/reports/runs/<run_id>/manifest.json`, including selected phases,
+model names, prompt version, key paths, and initial/final state snapshots.
+
+You can also use the package dispatcher for common operations:
+
+```bash
+uv run python -m autonovel.cli check --phase foundation
+uv run python -m autonovel.cli pipeline -- --phase drafting --start-chapter 8 --end-chapter 12
+uv run python -m autonovel.cli evaluate -- --chapter 5
+```
 
 ### Two Immune Systems
 

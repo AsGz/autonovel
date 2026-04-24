@@ -18,15 +18,17 @@ import re
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
+from autonovel.config import get_settings
+from autonovel.seed_utils import extract_seed_title
+
+SETTINGS = get_settings()
 BASE_DIR = Path(__file__).parent
-ART_DIR = BASE_DIR / "art"
+ART_DIR = SETTINGS.art_dir
 
 def get_novel_title():
     try:
-        seed_text = (BASE_DIR / "seed.txt").read_text(encoding='utf-8')
-        match = re.search(r'TITLE:\s*(.*)', seed_text)
-        if match:
-            return match.group(1).strip()
+        seed_text = SETTINGS.seed_path.read_text(encoding='utf-8')
+        return extract_seed_title(seed_text)
     except Exception:
         pass
     return "The Novel"

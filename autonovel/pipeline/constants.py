@@ -1,0 +1,11 @@
+"""Shared pipeline constants."""
+
+FOUNDATION_THRESHOLD = 6.0
+CHAPTER_THRESHOLD = 6.0
+MAX_FOUNDATION_ITERS = 3
+MAX_CHAPTER_ATTEMPTS = 2
+MIN_REVISION_CYCLES = 3
+MAX_REVISION_CYCLES = 6
+PLATEAU_DELTA = 0.3
+
+PHASE_ORDER = ["foundation", "drafting", "revision", "export"]

@@ -18,16 +18,19 @@ import json
 import re
 from pathlib import Path
 from dotenv import load_dotenv
+from autonovel.config import get_settings
+from autonovel.prompts import AUDIOBOOK_SCRIPT_SYSTEM_PROMPT, build_audiobook_script_prompt
 
-BASE_DIR = Path(__file__).parent
+SETTINGS = get_settings()
+BASE_DIR = SETTINGS.base_dir
 load_dotenv(BASE_DIR / ".env", override=True)
 
 WRITER_MODEL = os.environ.get("AUTONOVEL_WRITER_MODEL", "claude-sonnet-4-6")
 API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 API_BASE = os.environ.get("AUTONOVEL_API_BASE_URL", "https://api.anthropic.com")
 
-CHAPTERS_DIR = BASE_DIR / "chapters"
-AUDIO_DIR = BASE_DIR / "audiobook"
+CHAPTERS_DIR = SETTINGS.chapters_dir
+AUDIO_DIR = SETTINGS.audiobook_dir
 SCRIPTS_DIR = AUDIO_DIR / "scripts"
 
 # Characters from the novel (Adjust these names to match your generated characters)
@@ -72,6 +75,7 @@ def call_claude(prompt, max_tokens=8000):
             "model": WRITER_MODEL,
             "max_tokens": max_tokens,
             "temperature": 0.1,
+            "system": AUDIOBOOK_SCRIPT_SYSTEM_PROMPT,
             "messages": [{"role": "user", "content": prompt}],
         },
         timeout=1800,
@@ -91,34 +95,14 @@ def parse_chapter(ch_num):
     title = text.split("\n")[0].lstrip("# ").strip()
     wc = len(text.split())
 
-    prompt = f"""You are parsing a novel chapter into an audiobook script. Your job is to break the text into segments, each attributed to a speaker, with optional audio delivery tags.
-
-CHARACTERS IN THIS NOVEL:
-{json.dumps(CHARACTERS, indent=2)}
-
-AUDIO TAG GUIDE:
-{AUDIO_TAG_GUIDE}
-
-RULES:
-1. Every piece of text must be attributed to a speaker. Narration = "NARRATOR".
-2. Dialogue lines must be attributed to the character who speaks them.
-3. Remove quotation marks from dialogue — the voice actor performs them.
-4. Keep narration segments reasonably sized (2-4 sentences each). Split long paragraphs.
-5. Dialogue "he said" / "she said" tags should be part of the NARRATOR segment AFTER the dialogue, not part of the character's line.
-6. Scene breaks (---) become {{"speaker": "NARRATOR", "text": "[pause]"}}
-7. Chapter titles become the first segment: {{"speaker": "NARRATOR", "text": "[slowly] Chapter One: The Morning Pitch"}}
-8. Add audio tags based on emotional context. Be subtle — most lines need no tag.
-9. Internal thoughts in *italics* should be read by the CHARACTER (the protagonist usually), tagged [softly] or [whisper].
-
-OUTPUT FORMAT: A JSON array of objects, each with:
-  "speaker": character name (from the list above)
-  "text": the text to speak (with optional [audio tags] at the start)
-
-CHAPTER {ch_num}: "{title}" ({wc} words)
-
-{text}
-
-Output the JSON array only. No other text."""
+    prompt = build_audiobook_script_prompt(
+        characters=CHARACTERS,
+        audio_tag_guide=AUDIO_TAG_GUIDE,
+        ch_num=ch_num,
+        title=title,
+        wc=wc,
+        text=text,
+    )
 
     print(f"  Ch {ch_num}: parsing '{title}' ({wc}w)...", end="", flush=True)
     result = call_claude(prompt)

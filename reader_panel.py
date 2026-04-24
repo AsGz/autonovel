@@ -1,157 +1,48 @@
 #!/usr/bin/env python3
-"""
-4-reader panel for full-arc novel evaluation.
-Each reader has a distinct persona and evaluates the NOVEL, not chapters.
-The disagreements between readers are where editorial decisions live.
-
-Usage: python reader_panel.py
-"""
-import os
-import sys
+"""4-reader panel for full-arc novel evaluation."""
 import json
 import re
-from pathlib import Path
 from datetime import datetime
-from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).parent
-load_dotenv(BASE_DIR / ".env")
+from autonovel.config import get_settings
+from autonovel.json_utils import parse_json_response
+from autonovel.llm import AnthropicClient
+from autonovel.prompts import READER_PERSONAS, build_reader_prompt
+from autonovel.schema import validate_reader_panel_answer
 
-JUDGE_MODEL = os.environ.get("AUTONOVEL_JUDGE_MODEL", "claude-opus-4-6")
-API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-API_BASE = os.environ.get("AUTONOVEL_API_BASE_URL", "https://api.anthropic.com")
+SETTINGS = get_settings()
+BASE_DIR = SETTINGS.base_dir
+CLIENT = AnthropicClient()
 
 READERS = {
     "editor": {
         "name": "The Editor",
-        "system": (
-            "You are a senior fiction editor at a major Chinese publishing house. "
-            "You've edited 200+ Chinese novels, especially in the fantasy and middle-grade genres. You care about prose texture, subtext, "
-            "sentence-level craft, and whether the voice is consistent and earned. "
-            "You notice when the narrator over-explains, when dialogue sounds "
-            "written rather than spoken, when a metaphor is borrowed rather than "
-            "earned. You are not cruel but you are precise. You've seen enough "
-            "competent prose to know the difference between good and alive. "
-            "You respond with valid JSON only."
-        ),
+        "system": READER_PERSONAS["editor"],
     },
     "genre_reader": {
         "name": "The Genre Reader",
-        "system": (
-            "You are an avid fantasy reader who reads 50+ novels a year. "
-            "You care about pacing, mystery, worldbuilding payoff, and whether "
-            "you want to keep turning pages. You get bored by beautiful prose "
-            "that doesn't GO anywhere. You notice when an investigation stalls, "
-            "when tension plateaus, when the author is more in love with their "
-            "world than their story. You compare everything to top-tier Chinese fantasy and literature (e.g., Liu Cixin, Cao Wenxuan, or modern Chinese fantasy hits). You are generous with what you love and "
-            "blunt about what bores you. You respond with valid JSON only."
-        ),
+        "system": READER_PERSONAS["genre_reader"],
     },
     "writer": {
         "name": "The Writer",
-        "system": (
-            "You are a published Chinese fantasy author with 5 novels and major literary awards. "
-            "You read as a craftsperson. You notice structure: where the beats fall, "
-            "whether foreshadowing pays off, whether character arcs complete. You "
-            "notice when technique shows versus when it disappears into the story. "
-            "The highest compliment you give is 'I forgot I was reading.' The worst "
-            "thing you can say is 'I can see the outline.' You care about the gap "
-            "between what a novel attempts and what it achieves. You respond with "
-            "valid JSON only."
-        ),
+        "system": READER_PERSONAS["writer"],
     },
     "first_reader": {
         "name": "The First Reader",
-        "system": (
-            "You are a thoughtful general reader. Not a writer, not an editor, "
-            "not a genre expert. You read for the experience. You know what you "
-            "feel but not always why. You notice when you're moved, when you're "
-            "bored, when you're confused, when you want to tell someone about "
-            "what you just read. You don't use craft terminology. You say things "
-            "like 'I didn't care about this part' and 'I had to put the book down "
-            "after this scene because I needed a minute.' Your feedback is emotional "
-            "and honest, not analytical. You respond with valid JSON only."
-        ),
+        "system": READER_PERSONAS["first_reader"],
     },
 }
 
-READER_PROMPT = """You have just read a complete fantasy novel in summary form.
-The summaries include chapter-by-chapter events, opening and closing passages
-from each chapter, and key dialogue. The full novel is 72,422 words across
-24 chapters.
-
-{arc_summary}
-
-Now answer these questions about the NOVEL AS A WHOLE. Be specific.
-Quote passages when you can. Name chapter numbers.
-
-CRITICAL INSTRUCTION: You MUST output your JSON response, including all values for the keys, entirely in Simplified Chinese (简体中文). Do NOT translate verbatim quotes into English.
-
-Respond with JSON:
-{{
-  "momentum_loss": "Where does the story lose momentum? Name the specific chapter(s) and what causes the drag. If it never loses momentum, say so and explain why.",
-  
-  "earned_ending": "Does the ending feel earned by everything before it? Does the protagonist's choice in the climax land? Does the final image mirror the opening in a way that satisfies? What, if anything, feels unearned?",
-  
-  "cut_candidate": "If the novel had to be 10% shorter (~7,000 words), which chapter or section would you cut first? Why? What would be lost?",
-  
-  "missing_scene": "Is there a scene the novel NEEDS that it doesn't have? A conversation that should happen, a moment that's earned but never delivered, a character who deserves more page time? Be specific about where it would go.",
-  
-  "thinnest_character": "Which character feels thinnest by the end? Who do you want to know more about? Who could be cut without the novel suffering?",
-  
-  "best_scene": "What's the single best scene in the novel? Quote the moment that made you feel something. Why does it work?",
-  
-  "worst_scene": "What's the single weakest scene? What goes wrong? How would you fix it?",
-  
-  "would_recommend": "Would you recommend this novel? To whom? What would you say about it in one sentence?",
-  
-  "haunts_you": "Is there a line or moment that stays with you after reading? Quote it.",
-  
-  "next_book": "Would you read the author's next book? Why or why not?"
-}}
-"""
-
 def call_reader(reader_key, arc_summary):
-    import httpx
     reader = READERS[reader_key]
-    headers = {
-        "x-api-key": API_KEY,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
-    }
-    payload = {
-        "model": JUDGE_MODEL,
-        "max_tokens": 4000,
-        "temperature": 0.7,  # Higher temp for personality
-        "system": reader["system"],
-        "messages": [{"role": "user", "content": READER_PROMPT.format(arc_summary=arc_summary)}],
-    }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=1800)
-    resp.raise_for_status()
-    raw = resp.json()["content"][0]["text"]
-    
-    # Parse JSON
-    raw = raw.strip()
-    if raw.startswith("```"):
-        raw = re.sub(r'^```\w*\n?', '', raw)
-        raw = re.sub(r'\n?```$', '', raw)
-    start = raw.find('{')
-    if start >= 0:
-        depth = 0
-        in_string = False
-        escape = False
-        for i in range(start, len(raw)):
-            c = raw[i]
-            if escape: escape = False; continue
-            if c == '\\' and in_string: escape = True; continue
-            if c == '"' and not escape: in_string = not in_string; continue
-            if in_string: continue
-            if c == '{': depth += 1
-            elif c == '}':
-                depth -= 1
-                if depth == 0:
-                    return json.loads(raw[start:i+1], strict=False)
-    return json.loads(raw, strict=False)
+    raw = CLIENT.complete(
+        model=SETTINGS.judge_model,
+        system=reader["system"],
+        prompt=build_reader_prompt(arc_summary=arc_summary),
+        max_tokens=4000,
+        temperature=0.7,
+    )
+    return validate_reader_panel_answer(parse_json_response(raw))
 
 def find_disagreements(results):
     """Find where readers disagree -- that's where the editorial decisions live."""
@@ -185,7 +76,7 @@ def find_disagreements(results):
     return disagreements
 
 def main():
-    arc_summary = (BASE_DIR / "arc_summary.md").read_text()
+    arc_summary = SETTINGS.arc_summary_path.read_text()
     
     results = {}
     for reader_key, reader_info in READERS.items():
@@ -236,7 +127,8 @@ def main():
         "disagreements": disagreements,
         "timestamp": datetime.now().isoformat()
     }
-    out_path = BASE_DIR / "edit_logs" / "reader_panel.json"
+    SETTINGS.edit_logs_dir.mkdir(parents=True, exist_ok=True)
+    out_path = SETTINGS.edit_logs_dir / "reader_panel.json"
     with open(out_path, "w") as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
     print(f"\nSaved to {out_path}")

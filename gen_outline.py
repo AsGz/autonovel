@@ -1,152 +1,148 @@
 #!/usr/bin/env python3
 """Generate outline.md from seed + world + characters + mystery + craft."""
-import os
+import argparse
 import sys
-from pathlib import Path
-from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).parent
-load_dotenv(BASE_DIR / ".env")
+from autonovel.config import get_settings
+from autonovel.llm import AnthropicClient
+from autonovel.prompts import (
+    OUTLINE_SYSTEM_PROMPT,
+    build_outline_chunk_prompt,
+)
+from outline_check import check_outline_text
 
-WRITER_MODEL = os.environ.get("AUTONOVEL_WRITER_MODEL", "claude-sonnet-4-6")
-API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-API_BASE = os.environ.get("AUTONOVEL_API_BASE_URL", "https://api.anthropic.com")
+SETTINGS = get_settings()
+BASE_DIR = SETTINGS.base_dir
+DOCS_DIR = SETTINGS.docs_dir
+CLIENT = AnthropicClient()
 
-def call_writer(prompt, max_tokens=8000):
-    import httpx
-    headers = {
-        "x-api-key": API_KEY,
-        "anthropic-version": "2023-06-01",
-        "anthropic-beta": "context-1m-2025-08-07",
-        "content-type": "application/json",
-    }
-    payload = {
-        "model": WRITER_MODEL,
-        "max_tokens": max_tokens,
-        "temperature": 0.5,
-        "system": (
-            "You are a novel architect with deep knowledge of Save the Cat beats, "
-            "Sanderson's plotting principles, Dan Harmon's Story Circle, and MICE Quotient. "
-            "You build outlines that an author can draft from without inventing structure "
-            "on the fly. Every chapter has beats, emotional arc, and try-fail cycle type. "
-            "You never use AI slop words. You write in clean, direct prose."
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Generate a chapter outline in multiple LLM passes.",
+        epilog=(
+            "Examples:\n"
+            "  python gen_outline.py\n"
+            "  python gen_outline.py --total-chapters 32\n"
+            "  python gen_outline.py --total-chapters 40 --chapters-per-pass 8\n"
         ),
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=1800)
-    if resp.status_code != 200:
-        print(f"HTTP Error {resp.status_code}: {resp.text}", file=sys.stderr)
-    resp.raise_for_status()
-    return resp.json()["content"][0]["text"]
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "--total-chapters",
+        type=int,
+        default=24,
+        help="Target total chapter count for the outline (default: 24)",
+    )
+    parser.add_argument(
+        "--chapters-per-pass",
+        type=int,
+        default=12,
+        help="How many chapters to generate in each LLM pass (default: 12)",
+    )
+    parser.add_argument(
+        "--no-resume",
+        action="store_true",
+        help="Ignore existing outline chunk files and regenerate every pass.",
+    )
+    parser.add_argument(
+        "--clear-chunks",
+        action="store_true",
+        help="Delete existing outline chunk files before generating.",
+    )
+    return parser.parse_args()
 
-seed = (BASE_DIR / "seed.txt").read_text()
-world = (BASE_DIR / "world.md").read_text()
-characters = (BASE_DIR / "characters.md").read_text()
-mystery = (BASE_DIR / "MYSTERY.md").read_text()
-craft = (BASE_DIR / "CRAFT.md").read_text()
 
-# Voice Part 2 only
-voice = (BASE_DIR / "voice.md").read_text()
-voice_lines = voice.split('\n')
-part2_start = next(i for i, l in enumerate(voice_lines) if 'Part 2' in l)
-voice_part2 = '\n'.join(voice_lines[part2_start:])
+def extract_voice_part2(voice_text: str) -> str:
+    """Prefer the novel-specific voice section but degrade gracefully if missing."""
+    voice_lines = voice_text.split("\n")
+    for index, line in enumerate(voice_lines):
+        if "Part 2" in line:
+            return "\n".join(voice_lines[index:])
+    return voice_text
 
-prompt1 = f"""Build PART 1 (Act I and Act II, approx. Chapters 1-12) of a chapter outline for this fantasy novel. Target for the FULL novel is 22-26 chapters. You are ONLY generating the first half right now.
 
-SEED CONCEPT:
-{seed}
+def main():
+    args = parse_args()
+    if args.total_chapters < 4:
+        print("ERROR: total chapters must be at least 4.", file=sys.stderr)
+        sys.exit(1)
+    if args.chapters_per_pass < 2:
+        print("ERROR: chapters per pass must be at least 2.", file=sys.stderr)
+        sys.exit(1)
 
-THE CENTRAL MYSTERY (author's eyes only):
-{mystery}
+    seed = SETTINGS.seed_path.read_text()
+    world = SETTINGS.world_path.read_text()
+    characters = SETTINGS.characters_path.read_text()
+    mystery = (BASE_DIR / "MYSTERY.md").read_text()
+    craft = (DOCS_DIR / "CRAFT.md").read_text()
+    voice_part2 = extract_voice_part2(SETTINGS.voice_path.read_text())
+    chunk_dir = SETTINGS.outline_chunks_dir
+    chunk_dir.mkdir(parents=True, exist_ok=True)
+    if args.clear_chunks:
+        for path in chunk_dir.glob("chunk_*.md"):
+            path.unlink()
 
-WORLD BIBLE:
-{world}
+    ranges = []
+    current = 1
+    while current <= args.total_chapters:
+        chunk_end = min(current + args.chapters_per_pass - 1, args.total_chapters)
+        ranges.append((current, chunk_end))
+        current = chunk_end + 1
 
-CHARACTER REGISTRY:
-{characters}
+    chunk_count = len(ranges)
+    completed_chunks: list[str] = []
 
-VOICE (tone and register):
-{voice_part2}
+    for chunk_index, (chunk_start, chunk_end) in enumerate(ranges, start=1):
+        chunk_path = chunk_dir / f"chunk_{chunk_index:02d}_ch{chunk_start:02d}-{chunk_end:02d}.md"
+        if chunk_path.exists() and not args.no_resume:
+            print(
+                f"Reusing outline chunk {chunk_index}/{chunk_count}: {chunk_path}",
+                file=sys.stderr,
+            )
+            completed_chunks.append(chunk_path.read_text(encoding="utf-8").strip())
+            continue
 
-CRAFT REFERENCE:
-{craft}
+        prompt = build_outline_chunk_prompt(
+            seed=seed,
+            mystery=mystery,
+            world=world,
+            characters=characters,
+            voice_part2=voice_part2,
+            craft=craft,
+            total_chapters=args.total_chapters,
+            chunk_start=chunk_start,
+            chunk_end=chunk_end,
+            previous_chunks="\n\n".join(completed_chunks),
+            chunk_index=chunk_index,
+            chunk_count=chunk_count,
+        )
 
-BUILD THE OUTLINE WITH:
+        suffix = " + Ledger" if chunk_index == chunk_count else ""
+        print(
+            f"Calling writer model (Pass {chunk_index}/{chunk_count} - Chapters {chunk_start}-{chunk_end}{suffix})...",
+            file=sys.stderr,
+        )
+        chunk_result = CLIENT.complete(
+            model=SETTINGS.writer_model,
+            system=OUTLINE_SYSTEM_PROMPT,
+            prompt=prompt,
+            max_tokens=6000,
+            temperature=0.5,
+        )
+        chunk_text = chunk_result.strip()
+        chunk_path.write_text(chunk_text + "\n", encoding="utf-8")
+        completed_chunks.append(chunk_text)
 
-## Act Structure
-Map out Act I (0-23%) and Act II Part 1 (23-50%).
-State the percentage marks for the key novel.
+    outline_text = "\n\n".join(completed_chunks)
+    issues = check_outline_text(outline_text, expected_total=args.total_chapters)
+    if issues:
+        print("WARNING: outline continuity check reported issues:", file=sys.stderr)
+        for issue in issues:
+            print(f"  - {issue}", file=sys.stderr)
 
-## Chapter-by-Chapter Outline (Chapters 1 to 12 ONLY)
+    print(outline_text)
 
-For EACH chapter, provide:
-### Ch N: [Title]
-- **POV:** (Main character, third-person limited)
-- **Location:** Which districts/locations
-- **Save the Cat beat:** Which beat this chapter serves
-- **% mark:** Where this falls in the novel
-- **Emotional arc:** Starting emotion → ending emotion
-- **Try-fail cycle:** Yes-but / No-and / No-but / Yes-and
-- **Beats:** 3-5 specific scene beats that must happen
-- **Plants:** Foreshadowing elements planted in this chapter
-- **Payoffs:** Foreshadowing elements that pay off here
-- **Character movement:** What changes for the protagonist
-- **The lie:** How the protagonist's lie is reinforced or challenged
-- **~Word count target:** for pacing
 
-KEY PLOT ARCHITECTURE (PART 1):
-Act I (Ch 1-6ish): Establish the protagonist's world, their pain, the setting, and their relationships. Plant the mystery early. Catalyst: an inciting incident forces the protagonist to act.
-Act II Part 1 (Ch 7-12ish): Investigation or exploration. Midpoint: A false victory or defeat.
-
-CONSTRAINTS:
-- At least 2 chapters in this part should be "quiet"
-- Vary the try-fail types: 60%+ should be "yes-but" or "no-and"
-"""
-
-print("Calling writer model (Part 1 - Chapters 1-12)...", file=sys.stderr)
-part1_result = call_writer(prompt1, max_tokens=6000)
-
-prompt2 = f"""Now, build PART 2 (Act II Part 2 and Act III, approx. Chapters 13 to End) AND the Foreshadowing Ledger for the fantasy novel outline.
-
-PART 1 OF THE OUTLINE (For Context):
-{part1_result}
-
-SEED CONCEPT:
-{seed}
-
-THE CENTRAL MYSTERY:
-{mystery}
-
-WORLD BIBLE:
-{world}
-
-CHARACTER REGISTRY:
-{characters}
-
-BUILD PART 2 OF THE OUTLINE WITH:
-
-## Act Structure
-Map out Act II Part 2 (50-77%) and Act III (77-100%).
-
-## Chapter-by-Chapter Outline (Chapters 13 to the End ONLY)
-(Use the exact same format as Part 1 for each chapter)
-
-## Foreshadowing Ledger
-A table tracking every planted thread across BOTH Part 1 and Part 2:
-| Thread | Planted (Ch) | Reinforced (Ch) | Payoff (Ch) | Type |
-Include at LEAST 15 threads. Types: object, dialogue, action, symbolic, structural.
-
-KEY PLOT ARCHITECTURE (PART 2):
-Act II Part 2 (Ch 13-18ish): Pressure mounts. The antagonists close in. Secrets begin to surface. All Is Lost: The protagonist faces their darkest moment.
-Act III (Ch 19-24ish): The protagonist understands the core truth and must make a choice. The climax plays out using the established rules and magic system. The resolution shows the aftermath.
-
-CONSTRAINTS:
-- The climax must be mechanically resolvable using established magic system rules
-- The Stability Trap: bad things must stay bad. Not everything resolves cleanly.
-"""
-
-print("Calling writer model (Part 2 - Chapters 13 to End + Ledger)...", file=sys.stderr)
-part2_result = call_writer(prompt2, max_tokens=6000)
-
-print(part1_result)
-print("\n" + part2_result)
+if __name__ == "__main__":
+    main()

@@ -32,14 +32,17 @@ import subprocess
 from pathlib import Path
 from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).parent
+from autonovel.config import get_settings
+
+SETTINGS = get_settings()
+BASE_DIR = SETTINGS.base_dir
 load_dotenv(BASE_DIR / ".env", override=True)
 
 FAL_KEY = os.environ.get("FAL_KEY", "")
 FAL_URL = "https://fal.run/fal-ai/nano-banana-2"
 FAL_EDIT_URL = "https://fal.run/fal-ai/nano-banana-2/edit"
 
-ART_DIR = BASE_DIR / "art"
+ART_DIR = SETTINGS.art_dir
 VARIANTS_DIR = ART_DIR / "variants"
 SVG_DIR = ART_DIR / "svg"
 STYLE_FILE = ART_DIR / "visual_style.json"
@@ -163,24 +166,24 @@ def get_reference_url(art_type):
 # ============================================================
 
 def cmd_style(args):
-    world = (BASE_DIR / "world.md").read_text()[:5000]
-    voice = (BASE_DIR / "voice.md").read_text()[:3000]
+    world = SETTINGS.world_path.read_text()[:5000]
+    voice = SETTINGS.voice_path.read_text()[:3000]
     title = "Unknown"
-    outline = BASE_DIR / "outline.md"
+    outline = SETTINGS.outline_path
     if outline.exists():
         title = outline.read_text().split("\n")[0].lstrip("# ").strip()
 
-    prompt = f"""You are an art director designing the visual identity for a fantasy novel.
+    prompt = f"""你是一位艺术总监，正在为一部奇幻小说设计整体视觉识别系统。
 
-NOVEL TITLE: {title}
+小说标题：{title}
 
-WORLD DESCRIPTION (excerpts):
+世界描述（节选）：
 {world}
 
-VOICE/TONE:
+文风 / 气质：
 {voice}
 
-Define a VISUAL STYLE for all art in this novel. Output valid JSON:
+请为这部小说的全部视觉产出定义统一风格。输出合法 JSON：
 
 {{
   "art_style": "one sentence describing illustration style",
@@ -194,7 +197,7 @@ Define a VISUAL STYLE for all art in this novel. Output valid JSON:
   "map_concept": "what the map shows and its style (if applicable)"
 }}
 
-JSON only."""
+只输出 JSON。"""
 
     print("Deriving visual style from world + voice...")
     result = call_claude(prompt)
@@ -228,8 +231,8 @@ def cmd_curate(args):
     from gen_art_directions import generate_directions
 
     world = ""
-    if (BASE_DIR / "world.md").exists():
-        world = (BASE_DIR / "world.md").read_text()[:3000]
+    if SETTINGS.world_path.exists():
+        world = SETTINGS.world_path.read_text()[:3000]
 
     print(f"Generating {n} radically different {art_type} directions...")
     directions = generate_directions(art_type, style, n, world)
@@ -371,7 +374,7 @@ def cmd_ornaments_all(args):
     style = load_style()
     ref_url = get_reference_url("ornament")
 
-    chapters = sorted(BASE_DIR.glob("chapters/ch_*.md"))
+    chapters = sorted(SETTINGS.chapters_dir.glob("ch_*.md"))
     print(f"Generating ornaments for {len(chapters)} chapters...")
     if ref_url:
         print(f"  Using ornament reference for style consistency")

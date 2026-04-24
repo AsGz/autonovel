@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "run_id": "20260424_114647",
+  "status": "running",
+  "started_at": "2026-04-24T11:46:47",
+  "completed_at": null,
+  "phases": [
+    "foundation"
+  ],
+  "args": {
+    "from_scratch": false,
+    "keep_outputs": false,
+    "phase": "foundation",
+    "max_cycles": null
+  },
+  "models": {
+    "writer": "qwen-max-0428",
+    "judge": "qwen-plus"
+  },
+  "prompt_version": "autonovel-prompts.v2",
+  "paths": {
+    "project_dir": "/Users/qingping.zhang/AIDemo/autonovel/project",
+    "outputs_dir": "/Users/qingping.zhang/AIDemo/autonovel/outputs",
+    "debug_prompts_dir": "/Users/qingping.zhang/AIDemo/autonovel/outputs/reports/debug_prompts",
+    "memory_dir": "/Users/qingping.zhang/AIDemo/autonovel/outputs/reports/memory"
+  },
+  "initial_state": {
+    "phase": "foundation",
+    "current_focus": "planning",
+    "iteration": 3,
+    "foundation_score": 0.0,
+    "chapters_drafted": 0,
+    "chapters_total": 0,
+    "novel_score": 0.0,
+    "revision_cycle": 0
+  },
+  "final_state": null,
+  "error": null
+}

@@ -11,6 +11,8 @@ import time
 import sys
 import re
 
+from autonovel.config import get_settings
+
 def check_installation():
     try:
         import edge_tts
@@ -24,9 +26,10 @@ if not check_installation():
 
 import edge_tts
 
+SETTINGS = get_settings()
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-CHAPTERS_DIR = os.path.join(BASE_DIR, "chapters")
-OUTPUT_DIR = os.path.join(BASE_DIR, "audiobook")
+CHAPTERS_DIR = str(SETTINGS.chapters_dir)
+OUTPUT_DIR = str(SETTINGS.audiobook_dir)
 
 # === 演播级语音配置 ===
 # 推荐男声演播：zh-CN-YunyangNeural (沉稳大叔), zh-CN-YunxiNeural (清朗阳光)
@@ -200,7 +203,9 @@ async def process_chapter(chapter_file, output_file, chapter_num):
 async def main():
     import argparse
     parser = argparse.ArgumentParser(description="单人演播有声书生成器")
-    parser.add_argument("--chapter", type=str, default="all", help="指定章节号(例如 1), 或 'all' 生成全部")
+    parser.add_argument("--chapter", type=str, default=None, help="指定单章章节号(例如 1)，或 'all' 生成全部")
+    parser.add_argument("--start", type=int, default=None, help="起始章节号（与 --end 搭配使用）")
+    parser.add_argument("--end", type=int, default=None, help="结束章节号（与 --start 搭配使用）")
     args = parser.parse_args()
 
     print("🚀 启动《听懂神兽语言的那个夏天》单人演播有声书全自动生成...")
@@ -209,31 +214,43 @@ async def main():
     if not os.path.exists(OUTPUT_DIR):
         os.makedirs(OUTPUT_DIR)
         print(f"📁 创建有声书目录: {OUTPUT_DIR}")
-        
-    if args.chapter.lower() == "all":
+
+    chapters_to_process = []
+
+    if args.start is not None or args.end is not None:
+        if args.start is None or args.end is None:
+            print("❌ 使用范围模式时，必须同时提供 --start 和 --end")
+            return
+        if args.start <= 0 or args.end <= 0:
+            print("❌ --start 和 --end 必须是正整数")
+            return
+        if args.start > args.end:
+            print("❌ --start 不能大于 --end")
+            return
+        chapters_to_process = list(range(args.start, args.end + 1))
+    elif args.chapter is None or args.chapter.lower() == "all":
+        chapters_to_process = []
         for i in range(1, 100):
             filename = f"ch_{i:02d}.md"
             filepath = os.path.join(CHAPTERS_DIR, filename)
-            if not os.path.exists(filepath):
-                continue
-                
-            # output_file 这里先随便传一个作为占位符，真正的命名在 process_chapter 里面基于标题重置
-            out_filepath = os.path.join(OUTPUT_DIR, f"ch_{i:02d}_temp.mp3")
-                
-            await process_chapter(filepath, out_filepath, i)
+            if os.path.exists(filepath):
+                chapters_to_process.append(i)
     else:
         try:
-            c = int(args.chapter)
-            filename = f"ch_{c:02d}.md"
-            filepath = os.path.join(CHAPTERS_DIR, filename)
-            if os.path.exists(filepath):
-                out_filepath = os.path.join(OUTPUT_DIR, f"ch_{c:02d}_temp.mp3")
-                await process_chapter(filepath, out_filepath, c)
-            else:
-                 print(f"❌ 找不到章节文件: {filepath}")
+            chapters_to_process = [int(args.chapter)]
         except ValueError:
             print("❌ --chapter 参数必须是数字或 'all'")
-        
+            return
+
+    for c in chapters_to_process:
+        filename = f"ch_{c:02d}.md"
+        filepath = os.path.join(CHAPTERS_DIR, filename)
+        if os.path.exists(filepath):
+            out_filepath = os.path.join(OUTPUT_DIR, f"ch_{c:02d}_temp.mp3")
+            await process_chapter(filepath, out_filepath, c)
+        else:
+            print(f"❌ 找不到章节文件: {filepath}")
+
     print("==========================================")
     print("🎉 所有任务执行完毕！")
 

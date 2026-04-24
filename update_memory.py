@@ -1,61 +1,43 @@
 #!/usr/bin/env python3
-"""
-update_memory.py — Extracts memory from a newly drafted chapter and updates the memory bank.
-Usage: python update_memory.py <chapter_number>
-"""
-import os
-import re
-import sys
+"""Extract memory from a drafted chapter and update the memory bank."""
 import json
+import sys
 from pathlib import Path
-from dotenv import load_dotenv
-import httpx
 
-BASE_DIR = Path(__file__).parent
-MEMORY_DIR = BASE_DIR / "memory"
-CHAPTERS_DIR = BASE_DIR / "chapters"
+from autonovel.config import get_settings
+from autonovel.json_utils import parse_json_response
+from autonovel.llm import AnthropicClient
+from autonovel.memory import (
+    append_jsonl,
+    default_char_states,
+    default_chapter_summary,
+    default_discovered_lore,
+    default_story_summary,
+    load_char_states,
+    load_jsonl,
+    load_discovered_lore,
+    load_story_summary,
+    normalize_event_log_entry,
+    render_global_summary_markdown,
+    render_recent_summary_markdown,
+    render_discovered_lore_markdown,
+    render_story_summary_markdown,
+    save_json,
+)
+from autonovel.prompts import UPDATE_MEMORY_SYSTEM_PROMPT, build_update_memory_prompt
+from autonovel.schema import SchemaValidationError, validate_memory_payload
 
-load_dotenv(BASE_DIR / ".env")
-
-WRITER_MODEL = os.environ.get("AUTONOVEL_WRITER_MODEL", "claude-sonnet-4-6")
-API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-API_BASE = os.environ.get("AUTONOVEL_API_BASE_URL", "https://api.anthropic.com")
-
-def call_writer(prompt, max_tokens=6000):
-    headers = {
-        "x-api-key": API_KEY,
-        "anthropic-version": "2023-06-01",
-        "anthropic-beta": "context-1m-2025-08-07",
-        "content-type": "application/json",
-    }
-    payload = {
-        "model": WRITER_MODEL,
-        "max_tokens": max_tokens,
-        "temperature": 0.3, # Low temperature for memory extraction
-        "system": (
-            "You are a narrative memory manager for a fantasy novel. "
-            "Your job is to read the latest chapter and update the ongoing memory documents: "
-            "Character States (JSON), Story Summary (Markdown), and Discovered Lore (Markdown). "
-            "Be concise, accurate, and focus only on the most important story-driving elements."
-        ),
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=1800)
-    
-    if resp.status_code != 200:
-        print(f"HTTP Error {resp.status_code}: {resp.text}", file=sys.stderr)
-        
-    resp.raise_for_status()
-    return resp.json()["content"][0]["text"]
+SETTINGS = get_settings()
+BASE_DIR = SETTINGS.base_dir
+MEMORY_DIR = SETTINGS.memory_dir
+CHAPTERS_DIR = SETTINGS.chapters_dir
+CLIENT = AnthropicClient()
 
 def load_file(path, default=""):
     try:
         return Path(path).read_text(encoding='utf-8')
     except FileNotFoundError:
         return default
-
-def save_file(path, content):
-    Path(path).write_text(content, encoding='utf-8')
 
 def main():
     if len(sys.argv) < 2:
@@ -69,94 +51,96 @@ def main():
         print(f"Error: Chapter file {chapter_file} not found.")
         sys.exit(1)
         
-    MEMORY_DIR.mkdir(exist_ok=True)
+    MEMORY_DIR.mkdir(parents=True, exist_ok=True)
     
     char_states_file = MEMORY_DIR / "char_states.json"
+    story_summary_json_file = MEMORY_DIR / "story_summary.json"
     story_summary_file = MEMORY_DIR / "story_summary.md"
+    discovered_lore_json_file = MEMORY_DIR / "discovered_lore.json"
     discovered_lore_file = MEMORY_DIR / "discovered_lore.md"
+    recent_summary_file = MEMORY_DIR / "recent_summary.md"
+    global_summary_file = MEMORY_DIR / "global_summary.md"
+    chapter_summaries_file = MEMORY_DIR / "chapter_summaries.jsonl"
+    events_file = MEMORY_DIR / "events.jsonl"
     
-    char_states = load_file(char_states_file, "{\n  \"characters\": []\n}")
-    story_summary = load_file(story_summary_file, "## Story Summary\n\n")
-    discovered_lore = load_file(discovered_lore_file, "## Discovered Lore\n\n")
+    char_states = load_char_states(char_states_file)
+    story_summary = load_story_summary(story_summary_json_file, story_summary_file)
+    discovered_lore = load_discovered_lore(discovered_lore_json_file, discovered_lore_file)
     chapter_text = load_file(chapter_file)
-    characters_def = load_file(BASE_DIR / "characters.md")
+    characters_def = load_file(SETTINGS.characters_path)
     
-    prompt = f"""We just finished Chapter {chapter_num}. Here is the text of the chapter:
-
-<chapter_text>
-{chapter_text}
-</chapter_text>
-
-Here is the master characters definition (for reference):
-<characters_def>
-{characters_def}
-</characters_def>
-
-Here is the CURRENT state of our memory files BEFORE this chapter:
-
-<current_char_states>
-{char_states}
-</current_char_states>
-
-<current_story_summary>
-{story_summary}
-</current_story_summary>
-
-<current_discovered_lore>
-{discovered_lore}
-</current_discovered_lore>
-
-Based ONLY on the events in Chapter {chapter_num}, please UPDATE these memories.
-
-1. char_states: Update character physical locations, emotional states, injuries, or key relationships that changed in this chapter. Format as JSON.
-2. story_summary: Append 2-3 concise bullet points summarizing the main plot progression of Chapter {chapter_num}.
-3. discovered_lore: Append any NEW rules of magic, world facts, or secrets revealed in this chapter.
-
-Output EXACTLY in the following format (including the XML tags):
-
-<char_states>
-[Insert updated JSON here]
-</char_states>
-
-<story_summary>
-[Insert updated full Markdown here, including previous summaries + new bullets]
-</story_summary>
-
-<discovered_lore>
-[Insert updated full Markdown here, including previous lore + new facts]
-</discovered_lore>
-"""
+    prompt = build_update_memory_prompt(
+        chapter_num=chapter_num,
+        chapter_text=chapter_text,
+        characters_def=characters_def,
+        char_states=json.dumps(char_states, ensure_ascii=False, indent=2),
+        story_summary=json.dumps(story_summary, ensure_ascii=False, indent=2),
+        discovered_lore=json.dumps(discovered_lore, ensure_ascii=False, indent=2),
+    )
 
     print(f"Updating memory for Chapter {chapter_num}...", file=sys.stderr)
-    result = call_writer(prompt)
+    result = CLIENT.complete(
+        model=SETTINGS.writer_model,
+        system=UPDATE_MEMORY_SYSTEM_PROMPT,
+        prompt=prompt,
+        max_tokens=6000,
+        temperature=0.3,
+    )
     
-    # Parse the result
-    char_states_match = re.search(r'<char_states>\s*(.*?)\s*</char_states>', result, re.DOTALL)
-    story_summary_match = re.search(r'<story_summary>\s*(.*?)\s*</story_summary>', result, re.DOTALL)
-    discovered_lore_match = re.search(r'<discovered_lore>\s*(.*?)\s*</discovered_lore>', result, re.DOTALL)
-    
-    if char_states_match:
-        try:
-            # Validate JSON
-            json.loads(char_states_match.group(1))
-            save_file(char_states_file, char_states_match.group(1))
-            print("Successfully updated char_states.json", file=sys.stderr)
-        except json.JSONDecodeError:
-            print("Warning: Failed to parse char_states as JSON. Skipping update.", file=sys.stderr)
-    else:
-        print("Warning: <char_states> tag not found in LLM response.", file=sys.stderr)
-        
-    if story_summary_match:
-        save_file(story_summary_file, story_summary_match.group(1))
-        print("Successfully updated story_summary.md", file=sys.stderr)
-    else:
-        print("Warning: <story_summary> tag not found in LLM response.", file=sys.stderr)
-        
-    if discovered_lore_match:
-        save_file(discovered_lore_file, discovered_lore_match.group(1))
-        print("Successfully updated discovered_lore.md", file=sys.stderr)
-    else:
-        print("Warning: <discovered_lore> tag not found in LLM response.", file=sys.stderr)
+    try:
+        payload = parse_json_response(result)
+    except ValueError as exc:
+        print(f"Warning: failed to parse structured memory JSON: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    try:
+        validated = validate_memory_payload(payload)
+    except SchemaValidationError as exc:
+        print(f"Warning: memory payload failed schema validation: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    next_char_states = validated.get("char_states", default_char_states())
+    next_story_summary = validated.get("story_summary", default_story_summary())
+    next_discovered_lore = validated.get("discovered_lore", default_discovered_lore())
+    next_chapter_summary = validated.get("chapter_summary", default_chapter_summary(chapter_num))
+    next_events = validated.get("events", [])
+
+    save_json(char_states_file, next_char_states)
+    save_json(story_summary_json_file, next_story_summary)
+    save_json(discovered_lore_json_file, next_discovered_lore)
+
+    story_summary_file.write_text(render_story_summary_markdown(next_story_summary), encoding="utf-8")
+    global_summary_file.write_text(render_global_summary_markdown(next_story_summary), encoding="utf-8")
+    discovered_lore_file.write_text(render_discovered_lore_markdown(next_discovered_lore), encoding="utf-8")
+
+    chapter_summary_record = {
+        "chapter": int(next_chapter_summary.get("chapter", chapter_num) or chapter_num),
+        "title": str(next_chapter_summary.get("title", "")).strip(),
+        "summary_points": [
+            str(item).strip()
+            for item in next_chapter_summary.get("summary_points", [])
+            if str(item).strip()
+        ],
+    }
+    append_jsonl(chapter_summaries_file, chapter_summary_record)
+
+    normalized_events = []
+    for item in next_events:
+        normalized = normalize_event_log_entry(item, chapter_num)
+        if normalized is not None:
+            normalized_events.append(normalized)
+            append_jsonl(events_file, normalized)
+
+    all_chapter_summaries = load_jsonl(chapter_summaries_file)
+    recent_summary_file.write_text(
+        render_recent_summary_markdown(all_chapter_summaries),
+        encoding="utf-8",
+    )
+
+    print(
+        f"Successfully updated structured memory files ({len(normalized_events)} events)",
+        file=sys.stderr,
+    )
 
 if __name__ == "__main__":
     main()

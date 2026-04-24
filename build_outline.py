@@ -1,55 +1,32 @@
 #!/usr/bin/env python3
-"""
-Rebuild outline.md from the actual chapters.
-Reads each chapter, calls the LLM for a structured summary,
-and assembles into an outline that reflects the novel as-written.
-"""
-import os
+"""Rebuild outline.md from the actual chapters."""
 import sys
-import json
-import re
 from pathlib import Path
-from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).parent
-load_dotenv(BASE_DIR / ".env")
+from autonovel.config import get_settings
+from autonovel.json_utils import parse_json_response
+from autonovel.llm import AnthropicClient
+from autonovel.prompts import BUILD_OUTLINE_SYSTEM_PROMPT, build_build_outline_prompt
 
-JUDGE_MODEL = os.environ.get("AUTONOVEL_JUDGE_MODEL", "claude-sonnet-4-6")
-API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-API_BASE = os.environ.get("AUTONOVEL_API_BASE_URL", "https://api.anthropic.com")
-CHAPTERS_DIR = BASE_DIR / "chapters"
+SETTINGS = get_settings()
+BASE_DIR = SETTINGS.base_dir
+CHAPTERS_DIR = SETTINGS.chapters_dir
+CLIENT = AnthropicClient()
+
 
 def call_model(prompt, max_tokens=1500):
-    import httpx
-    headers = {
-        "x-api-key": API_KEY,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
-    }
-    payload = {
-        "model": JUDGE_MODEL,
-        "max_tokens": max_tokens,
-        "temperature": 0.1,
-        "system": (
-            "You produce structured outline entries for novel chapters. "
-            "Be precise about what HAPPENS, what CHANGES, and what threads are planted/harvested. "
-            "Output valid JSON only."
-        ),
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    resp = httpx.post(f"{API_BASE}/v1/messages", headers=headers, json=payload, timeout=1800)
-    resp.raise_for_status()
-    text = resp.json()["content"][0]["text"]
-    # Extract JSON from response
-    text = text.strip()
-    if text.startswith("```"):
-        text = re.sub(r'^```\w*\n?', '', text)
-        text = re.sub(r'\n?```$', '', text)
-    return json.loads(text)
+    raw = CLIENT.complete(
+        model=SETTINGS.judge_model,
+        system=BUILD_OUTLINE_SYSTEM_PROMPT,
+        prompt=prompt,
+        max_tokens=max_tokens,
+        temperature=0.1,
+    )
+    return parse_json_response(raw)
 
 def main():
     # Load supporting docs for context
-    characters = (BASE_DIR / "characters.md").read_text()[:3000]
+    characters = SETTINGS.characters_path.read_text()[:3000]
     
     entries = []
     
@@ -60,27 +37,7 @@ def main():
         
         title_line = text.strip().split('\n')[0].lstrip('# ').strip()
         
-        prompt = f"""Analyze this chapter and produce a structured outline entry.
-
-CHAPTER {ch}: "{title_line}" ({wc} words)
-
-{text}
-
-Return JSON with these fields:
-- "title": the chapter title (string)
-- "location": primary setting (string)
-- "characters": list of characters who appear (list of strings)
-- "summary": 2-3 sentence summary of what happens (string)
-- "beats": list of 3-5 key story beats in order (list of strings)
-- "try_fail": the try-fail cycle type: "yes-but", "no-and", "yes-and", or "no-but" (string)
-- "plants": foreshadowing threads PLANTED in this chapter (list of strings)
-- "harvests": foreshadowing threads PAID OFF in this chapter (list of strings)
-- "emotional_arc": one sentence describing the emotional movement (string)
-- "chapter_question": the question left open at chapter's end (string)
-
-CRITICAL INSTRUCTION: You MUST output your JSON response entirely in Simplified Chinese (简体中文).
-
-JSON only, no other text."""
+        prompt = build_build_outline_prompt(ch=ch, title_line=title_line, wc=wc, text=text)
 
         data = call_model(prompt)
         data["num"] = ch
@@ -89,7 +46,7 @@ JSON only, no other text."""
         print(f"  {ch:2d}. {title_line} ({wc}w)")
     
     # Load existing outline header info
-    old_outline = (BASE_DIR / "outline.md").read_text()
+    old_outline = SETTINGS.outline_path.read_text()
     
     # Build new outline
     lines = []
@@ -163,7 +120,8 @@ JSON only, no other text."""
     lines.append("*Outline rebuilt from actual chapters, Cycle 5.*")
     
     out = '\n'.join(lines)
-    (BASE_DIR / "outline.md").write_text(out)
+    SETTINGS.outline_path.parent.mkdir(parents=True, exist_ok=True)
+    SETTINGS.outline_path.write_text(out)
     print(f"\nSaved outline.md ({len(out.split())} words)")
 
 if __name__ == "__main__":

@@ -11,8 +11,11 @@ import statistics
 from pathlib import Path
 from collections import Counter
 
-BASE_DIR = Path(__file__).parent
-CHAPTERS_DIR = BASE_DIR / "chapters"
+from autonovel.config import get_settings
+
+SETTINGS = get_settings()
+BASE_DIR = SETTINGS.base_dir
+CHAPTERS_DIR = SETTINGS.chapters_dir
 
 # The three vocabulary wells from voice.md
 WELL_MUSICAL = {
@@ -149,6 +152,22 @@ def main():
     
     # Compute novel-wide averages
     all_vals = list(results.values())
+    if not all_vals:
+        SETTINGS.edit_logs_dir.mkdir(parents=True, exist_ok=True)
+        out_path = SETTINGS.edit_logs_dir / "voice_fingerprint.json"
+        payload = {
+            "chapters": {},
+            "outliers": {},
+            "warning": "No chapter files found. Voice fingerprint is skipped until drafting has produced chapters.",
+        }
+        with open(out_path, "w") as f:
+            json.dump(payload, f, indent=2, ensure_ascii=False)
+        print("VOICE FINGERPRINT")
+        print("=" * 70)
+        print("No chapter files found. Skipping voice fingerprint until drafting.")
+        print(f"\nSaved to {out_path}")
+        return
+
     avg = {}
     for key in all_vals[0]:
         vals = [r[key] for r in all_vals]
@@ -192,7 +211,8 @@ def main():
             print(f"    {o}")
     
     # Save full results
-    out_path = BASE_DIR / "edit_logs" / "voice_fingerprint.json"
+    SETTINGS.edit_logs_dir.mkdir(parents=True, exist_ok=True)
+    out_path = SETTINGS.edit_logs_dir / "voice_fingerprint.json"
     with open(out_path, "w") as f:
         json.dump({"chapters": results, "outliers": outliers}, f, indent=2, ensure_ascii=False)
     print(f"\nSaved to {out_path}")

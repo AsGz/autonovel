@@ -15,9 +15,11 @@ import re
 import sys
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent
-CHAPTERS_DIR = BASE / "chapters"
-EDIT_LOGS_DIR = BASE / "edit_logs"
+from autonovel.config import get_settings
+
+SETTINGS = get_settings()
+CHAPTERS_DIR = SETTINGS.chapters_dir
+EDIT_LOGS_DIR = SETTINGS.edit_logs_dir
 
 VALID_TYPES = {"OVER-EXPLAIN", "REDUNDANT", "FAT", "TELL", "STRUCTURAL", "GENERIC"}
 MIN_QUOTE_LEN = 8

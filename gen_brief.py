@@ -15,12 +15,14 @@ import re
 import sys
 from pathlib import Path
 
-BASE_DIR = Path(__file__).parent
-CHAPTERS_DIR = BASE_DIR / "chapters"
-EDIT_LOGS_DIR = BASE_DIR / "edit_logs"
-EVAL_LOGS_DIR = BASE_DIR / "eval_logs"
-BRIEFS_DIR = BASE_DIR / "briefs"
-VOICE_PATH = BASE_DIR / "voice.md"
+from autonovel.config import get_settings
+
+SETTINGS = get_settings()
+CHAPTERS_DIR = SETTINGS.chapters_dir
+EDIT_LOGS_DIR = SETTINGS.edit_logs_dir
+EVAL_LOGS_DIR = SETTINGS.eval_logs_dir
+BRIEFS_DIR = SETTINGS.briefs_dir
+VOICE_PATH = SETTINGS.voice_path
 
 
 # ---------------------------------------------------------------------------

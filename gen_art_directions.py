@@ -9,6 +9,9 @@ import re
 from pathlib import Path
 from dotenv import load_dotenv
 
+from autonovel.config import get_settings
+
+SETTINGS = get_settings()
 BASE_DIR = Path(__file__).parent
 load_dotenv(BASE_DIR / ".env", override=True)
 
@@ -42,92 +45,82 @@ def generate_directions(art_type, style, n=6, world_excerpt=""):
     """Generate N fundamentally different art direction prompts."""
 
     if art_type == "cover":
-        task = f"""You are an art director generating {n} RADICALLY DIFFERENT cover concepts for a fantasy novel.
+        task = f"""你是一位艺术总监，要为一部奇幻小说生成 {n} 个**彼此彻底不同**的封面方向。
 
-The novel's visual style brief:
-  Style: {style.get('art_style', '')}
-  Palette: {style.get('color_palette', '')}
-  Mood: {style.get('mood', '')}
-  Reference artists: {style.get('reference_artists', '')}
-  Original cover concept: {style.get('cover_concept', '')}
+这部小说的视觉风格简报：
+  风格：{style.get('art_style', '')}
+  配色：{style.get('color_palette', '')}
+  气质：{style.get('mood', '')}
+  参考艺术家：{style.get('reference_artists', '')}
+  原始封面概念：{style.get('cover_concept', '')}
 
-Generate {n} cover art prompts that are FUNDAMENTALLY DIFFERENT from each other.
-They should explore different:
-  - Levels of abstraction (photorealistic → pure abstract)
-  - Composition approaches (single figure → landscape → close-up detail → typographic → symbolic)
-  - Art media (oil painting → woodcut → ink wash → digital → collage → linocut)
-  - Subject matter (character → object → place → concept → texture)
-  - Color approaches (full palette → monochrome → limited palette → high contrast)
+请生成 {n} 个在根本上彼此不同的封面提示词。它们应当探索不同的：
+  - 抽象程度（写实 → 纯抽象）
+  - 构图方式（单人物 → 风景 → 近景细节 → 文字图形化 → 象征）
+  - 媒介（油画 → 木刻 → 水墨 → 数字绘画 → 拼贴 → 套色版画）
+  - 主体（人物 → 物件 → 地点 → 概念 → 质感）
+  - 色彩策略（全色谱 → 单色 → 限定配色 → 高反差）
 
-DO NOT just vary the same concept. Each should look like it came from a DIFFERENT designer.
+不要只是在同一个概念上做表面变化。每一个方向都应该像出自不同设计师之手。
 
-Examples of the range I want:
-  Direction 1: "Abstract — a single bronze bell cross-section rendered as a geological diagram, layers of metal shown like strata, the sound wave visible as concentric rings. Monochrome with one warm accent. Linocut style."
-  Direction 2: "Figurative — a boy's hands on a workbench, seen from above. Bronze filings, a pitch-gauge, a letter half-unfolded. Photorealistic, shallow depth of field. Warm lamplight."
-  Direction 3: "Typographic — the title constructed from overlapping sound waves, the letterforms vibrating. Pure geometry. Black on cream."
-  Direction 4: "Atmospheric — a limestone bowl city seen from the rim at dawn, tiny and detailed, the bell tower as the only vertical element. Watercolor. Pale gold and gray."
+请输出一个长度为 {n} 的 JSON 数组，每个对象包含：
+  "direction"：一个一词标签（如 "abstract"、"figurative"、"atmospheric"）
+  "concept"：一句话描述图像概念
+  "medium"：所用艺术媒介/技法
+  "prompt"：完整图像生成提示词（详细、具体、2-3 句）
 
-Output a JSON array of {n} objects, each with:
-  "direction": one-word label (e.g. "abstract", "figurative", "atmospheric")
-  "concept": one sentence describing the image
-  "medium": the art medium/technique
-  "prompt": the FULL image generation prompt (detailed, specific, 2-3 sentences)
-
-JSON array only."""
+只输出 JSON 数组。"""
 
     elif art_type == "ornament":
-        task = f"""You are a book designer generating {n} RADICALLY DIFFERENT chapter ornament styles for a fantasy novel.
+        task = f"""你是一位书籍设计师，要为这部奇幻小说生成 {n} 个**彼此彻底不同**的章节装饰风格方向。
 
-The novel's visual style:
-  Style: {style.get('art_style', '')}
-  Ornament concept: {style.get('ornament_concept', '')}
+小说当前视觉风格：
+  风格：{style.get('art_style', '')}
+  章节装饰概念：{style.get('ornament_concept', '')}
 
-Generate {n} ornament style directions that are FUNDAMENTALLY DIFFERENT:
-  - Abstract geometric → figurative symbolic → minimal line → detailed engraving
-  - Single motif vs changing per chapter
-  - Monochrome vs colored
-  - Realistic rendering vs pure black-and-white vs stipple vs woodcut
+请生成 {n} 个根本不同的装饰方向：
+  - 从抽象几何，到具象象征，到极简线条，到细密雕刻
+  - 从全书单一母题，到每章变化母题
+  - 从单色，到有限色彩
+  - 从写实，到纯黑白，到点刻，到木刻效果
 
-Each prompt should describe a SMALL, CENTERED ornamental image suitable as a chapter header on a white page. Max 2 inches wide.
+每个 prompt 都要描述一个适合作为白页章节题头的小型居中装饰图，宽度不超过 2 英寸。
 
-Output a JSON array of {n} objects with: direction, concept, medium, prompt
-
-JSON array only."""
+请输出一个 JSON 数组，每个对象包含：direction、concept、medium、prompt。
+只输出 JSON 数组。"""
 
     elif art_type == "map":
-        task = f"""You are a cartographer generating {n} RADICALLY DIFFERENT fantasy map styles.
+        task = f"""你是一位制图师，要生成 {n} 个**彼此彻底不同**的奇幻地图风格方向。
 
-The world geography:
+世界地理信息：
 {world_excerpt[:2000]}
 
-Visual style: {style.get('art_style', '')}
-Map concept: {style.get('map_concept', '')}
+视觉风格：{style.get('art_style', '')}
+地图概念：{style.get('map_concept', '')}
 
-Generate {n} map prompts that are FUNDAMENTALLY DIFFERENT:
-  - Traditional parchment fantasy map vs acoustic/scientific diagram vs birds-eye illustration
-  - Labeled vs unlabeled vs symbolically coded
-  - Full color vs sepia vs black and white
-  - Detailed vs schematic vs impressionistic
+请生成 {n} 个根本不同的地图 prompt：
+  - 传统羊皮纸奇幻地图 vs 声学/科学图解 vs 鸟瞰插画
+  - 带标签 vs 不带标签 vs 符号化编码
+  - 全彩 vs 棕褐色 vs 黑白
+  - 细节密集 vs 示意性强 vs 印象式
 
-CRITICAL: Each prompt must reference these SPECIFIC locations from the world:
+关键要求：每个 prompt 都必须引用以下这些具体地点：
 {world_excerpt[:500]}
 
-Output a JSON array of {n} objects with: direction, concept, medium, prompt
-
-JSON array only."""
+请输出一个 JSON 数组，每个对象包含：direction、concept、medium、prompt。
+只输出 JSON 数组。"""
 
     elif art_type == "scene-break":
-        task = f"""You are a typographer generating {n} RADICALLY DIFFERENT scene break decorations for a book.
+        task = f"""你是一位字体与版面设计师，要为一本书生成 {n} 个**彼此彻底不同**的场景分隔装饰方向。
 
-Visual style: {style.get('art_style', '')}
-Scene break concept: {style.get('scene_break_concept', '')}
+视觉风格：{style.get('art_style', '')}
+场景分隔概念：{style.get('scene_break_concept', '')}
 
-Each should be a SMALL horizontal decorative element. Think printer's ornaments, fleurons, dingbats.
-Some should be abstract, some symbolic, some minimal, some ornate.
+每个方向都应该是一个小型横向装饰元素，可以参考印刷装饰、花饰、符号件。
+有的可以抽象，有的可以象征，有的极简，有的繁复。
 
-Output a JSON array of {n} objects with: direction, concept, medium, prompt
-
-JSON array only."""
+请输出一个 JSON 数组，每个对象包含：direction、concept、medium、prompt。
+只输出 JSON 数组。"""
 
     else:
         raise ValueError(f"Unknown art type: {art_type}")
@@ -153,8 +146,8 @@ if __name__ == "__main__":
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 6
     
     world = ""
-    if (BASE_DIR / "world.md").exists():
-        world = (BASE_DIR / "world.md").read_text()[:3000]
+    if SETTINGS.world_path.exists():
+        world = SETTINGS.world_path.read_text()[:3000]
     
     directions = generate_directions(art_type, style, n, world)
     for i, d in enumerate(directions, 1):

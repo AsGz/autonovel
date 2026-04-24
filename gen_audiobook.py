@@ -19,12 +19,15 @@ import argparse
 from pathlib import Path
 from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).parent
+from autonovel.config import get_settings
+
+SETTINGS = get_settings()
+BASE_DIR = SETTINGS.base_dir
 load_dotenv(BASE_DIR / ".env", override=True)
 
 ELEVENLABS_KEY = os.environ.get("ELEVENLABS_API_KEY", "")
 
-AUDIO_DIR = BASE_DIR / "audiobook"
+AUDIO_DIR = SETTINGS.audiobook_dir
 SCRIPTS_DIR = AUDIO_DIR / "scripts"
 OUTPUT_DIR = AUDIO_DIR / "chapters"
 VOICES_FILE = BASE_DIR / "audiobook_voices.json"

@@ -1,9 +1,11 @@
 import os
 import re
 
-BASE_DIR = "/Users/qingping.zhang/AIDemo/autonovel"
-chapters_dir = os.path.join(BASE_DIR, "chapters")
-manuscript_path = os.path.join(BASE_DIR, "manuscript.md")
+from autonovel.config import get_settings
+
+SETTINGS = get_settings()
+chapters_dir = str(SETTINGS.chapters_dir)
+manuscript_path = str(SETTINGS.manuscript_path)
 
 all_chapters = []
 
